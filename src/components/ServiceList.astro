@@ -7,12 +7,14 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const { services } = getContent(locale);
+const { services, ui: t } = getContent(locale);
+const primaryServices = services.filter((s) => s.tier === "primary");
+const secondaryServices = services.filter((s) => s.tier === "secondary");
 ---
 
-<ul class="services">
+<ul class="services" data-tier="primary">
   {
-    services.map((s) => (
+    primaryServices.map((s) => (
       <li data-service={s.key}>
         <div class="head">
           <strong>{s.name}</strong>
@@ -23,6 +25,32 @@ const { services } = getContent(locale);
     ))
   }
 </ul>
+
+<div class="secondary-group">
+  <h3 class="secondary-title">{t.servicesSecondaryTitle}</h3>
+  <ul class="services" data-tier="secondary">
+    {
+      secondaryServices.map((s) => (
+        <li data-service={s.key}>
+          <div class="head">
+            <strong>{s.name}</strong>
+            <span class="price">{servicePrice(locale, s)}</span>
+          </div>
+          <p>{s.desc}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+{
+  t.internationalPaymentNote && (
+    <p class="payment-note">
+      {/* // TODO: bổ sung link Etsy nếu có */}
+      {t.internationalPaymentNote}
+    </p>
+  )
+}
 
 <style>
   .services {
@@ -57,5 +85,23 @@ const { services } = getContent(locale);
   .services p {
     margin: 6px 0 0;
     color: var(--muted);
+  }
+  .secondary-group {
+    margin-top: 28px;
+  }
+  .secondary-title {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .payment-note {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
   }
 </style>

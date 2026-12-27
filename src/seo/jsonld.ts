@@ -26,6 +26,8 @@ export function jsonLdScript(obj: object): string {
 
 export function productJsonLd(locale: Locale, p: Product): object {
   const url = `${SITE_URL}${localePath(locale, `/products/${p.slug}/`)}`;
+  const currency = locale === "vi" ? "VND" : "USD";
+  const amount = locale === "vi" ? p.priceVnd : p.priceUsd;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -35,12 +37,12 @@ export function productJsonLd(locale: Locale, p: Product): object {
     url,
     brand: { "@type": "Brand", name: "Timond Lab" },
     // Google rejects offers without a price, so omit them until one is set.
-    ...(p.priceUsd !== null && {
+    ...(amount !== null && {
       offers: {
         "@type": "Offer",
         url,
-        price: p.priceUsd.toFixed(2),
-        priceCurrency: "USD",
+        price: locale === "vi" ? String(amount) : amount.toFixed(2),
+        priceCurrency: currency,
         availability: "https://schema.org/InStock",
       },
     }),
@@ -59,22 +61,22 @@ export function faqJsonLd(locale: Locale): object {
   };
 }
 
-/** One Service per priced offering; prices are VND ranges (or "from"). */
+/** One Service per priced offering; prices are VND on VI and USD on EN. */
 export function servicesJsonLd(locale: Locale): object[] {
+  const currency = locale === "vi" ? "VND" : "USD";
   return getContent(locale).services.map((s) => ({
     "@context": "https://schema.org",
     "@type": "Service",
     name: s.name,
-    description: `${s.desc} ${servicePrice(locale, s)}`,
+    description: `${s.desc.replace(/\.?$/, ".")} ${servicePrice(locale, s)}`,
     provider: { "@type": "Organization", name: "Timond Lab", url: SITE_URL },
     offers: {
       "@type": "Offer",
-      priceCurrency: "VND",
+      priceCurrency: currency,
       priceSpecification: {
         "@type": "PriceSpecification",
-        priceCurrency: "VND",
-        minPrice: s.minVnd,
-        ...(s.maxVnd !== null && { maxPrice: s.maxVnd }),
+        priceCurrency: currency,
+        minPrice: locale === "vi" ? s.minVnd : s.minUsd,
       },
     },
   }));

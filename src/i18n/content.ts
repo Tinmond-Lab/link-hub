@@ -8,8 +8,15 @@ export interface Product {
   img: string;
   imgWidth: number;
   imgHeight: number;
+  priceVnd: number | null;
   priceUsd: number | null;
   leadTime: string | null;
+}
+
+export interface SalesChannel {
+  key: "etsy" | "stl" | "instagram";
+  name: string;
+  href: string | null;
 }
 
 export interface Social {
@@ -49,12 +56,16 @@ export interface Shipping {
 }
 
 export interface Service {
-  key: "design3d" | "print3d" | "software";
+  key: "figure" | "diorama" | "custom" | "design3d" | "print3d";
+  tier: "primary" | "secondary";
   name: string;
   desc: string;
-  /** Price in VND. `max` is null for "from <min>" pricing. */
+  /** Starting / minimum price in VND (VI). */
   minVnd: number;
-  maxVnd: number | null;
+  /** Starting / minimum price in USD (EN). */
+  minUsd: number;
+  /** Show as minimum order value instead of "from". */
+  minOrder?: boolean;
 }
 
 export interface HeroCta {
@@ -78,7 +89,6 @@ export interface Content {
     title: string;
     body: string;
     makes: string[];
-    software: string;
     values: string;
   };
   commission: Commission;
@@ -126,9 +136,40 @@ export const MAKER_PHOTO: string | null = null;
  */
 export const MESSENGER_URL = "https://m.me/timondlab";
 export const ZALO_URL = "https://zalo.me/84856694766";
+export const EMAIL_ADDRESS = "timondlab@gmail.com";
+export const EMAIL_URL = `mailto:${EMAIL_ADDRESS}`;
 
 /** Set to the studio's Instagram profile URL to show it on the English page. */
+// TODO: bổ sung link Instagram Reels nếu có
 export const INSTAGRAM_URL: string | null = null;
+
+/**
+ * Optional sales channels. Leave `href` as `null` to keep hidden from UI and links.
+ */
+export const salesChannels: SalesChannel[] = [
+  {
+    key: "etsy",
+    name: "Etsy Shop",
+    // TODO: bổ sung link Etsy nếu có
+    href: null,
+  },
+  {
+    key: "stl",
+    name: "Cults3D / MyMiniFactory (STL Files)",
+    // TODO: bổ sung link Cults3D / MyMiniFactory (STL Files) nếu có
+    href: null,
+  },
+  {
+    key: "instagram",
+    name: "Instagram Reels",
+    href: INSTAGRAM_URL,
+  },
+];
+
+export const activeSalesChannels: (SalesChannel & { href: string })[] =
+  salesChannels.filter((ch): ch is SalesChannel & { href: string } =>
+    Boolean(ch.href),
+  );
 
 const socials: Social[] = [
   {
@@ -164,8 +205,8 @@ const socials: Social[] = [
   {
     key: "email",
     name: "Email",
-    handle: "timondlab@gmail.com",
-    href: "mailto:timondlab@gmail.com",
+    handle: EMAIL_ADDRESS,
+    href: EMAIL_URL,
   },
 ];
 
@@ -194,17 +235,21 @@ const socialsFor = (locale: Locale): Social[] =>
       ];
 
 /**
- * Owner-editable facts per product slug. Set `priceUsd` (e.g. 120) and/or a
+ * Owner-editable facts per product slug. Set `priceVnd` / `priceUsd` and/or a
  * per-language `leadTime` (e.g. { vi: "3–4 tuần", en: "3–4 weeks" }) to show
- * them on the product page; `null` renders "Price on request" / "Quoted per order".
+ * them on home cards and the product page; `null` renders "Price on request" / "Quoted per order".
  */
 export const productFacts: Record<
   string,
-  { priceUsd: number | null; leadTime: Record<Locale, string> | null }
+  {
+    priceVnd: number | null;
+    priceUsd: number | null;
+    leadTime: Record<Locale, string> | null;
+  }
 > = {
-  "nghinh-phong-tower": { priceUsd: null, leadTime: null },
-  "miniature-diorama": { priceUsd: null, leadTime: null },
-  "resin-figure": { priceUsd: null, leadTime: null },
+  "nghinh-phong-tower": { priceVnd: 1500000, priceUsd: 95, leadTime: null },
+  "miniature-diorama": { priceVnd: 1500000, priceUsd: 95, leadTime: null },
+  "resin-figure": { priceVnd: 650000, priceUsd: 45, leadTime: null },
 };
 
 const productBase = [
@@ -261,6 +306,7 @@ const products = (locale: Locale): Product[] =>
   productBase.map((p, i) => ({
     ...p,
     desc: productDesc[locale][i],
+    priceVnd: p.slug ? productFacts[p.slug].priceVnd : null,
     priceUsd: p.slug ? productFacts[p.slug].priceUsd : null,
     leadTime: (p.slug && productFacts[p.slug].leadTime?.[locale]) || null,
   }));
@@ -293,31 +339,50 @@ const vi: Content = {
     title: "Studio nhỏ cho nghệ thuật mô hình",
     body: "Timond Lab kết hợp công nghệ và thủ công: mỗi tác phẩm đi từ ý tưởng đến mô hình 3D, in, đổ resin, sơn tay và đóng gói cẩn thận.",
     makes: ["Mô hình theo yêu cầu", "Sơn figure", "Thiết kế diorama"],
-    software: "Studio cũng phát triển phần mềm.",
     values:
       "Chất lượng hàng đầu · Thủ công tỉ mỉ · Chú trọng chi tiết · Học hỏi không ngừng",
   },
   services: [
     {
+      key: "figure",
+      tier: "primary",
+      name: "Figure resin sơn tay",
+      desc: "Tượng/nhân vật in resin độ chi tiết cao, sơn tay thủ công, phát hành theo đợt hoặc làm theo mẫu",
+      minVnd: 650000,
+      minUsd: 45,
+    },
+    {
+      key: "diorama",
+      tier: "primary",
+      name: "Diorama để bàn & Kiến trúc",
+      desc: "Bối cảnh thu nhỏ kể chuyện hoặc tái hiện công trình kiến trúc (như Tháp Nghinh Phong), tùy chọn đèn LED & hộp bảo vệ",
+      minVnd: 1500000,
+      minUsd: 95,
+    },
+    {
+      key: "custom",
+      tier: "primary",
+      name: "Đặt làm độc bản (Custom)",
+      desc: "Thiết kế mới hoàn toàn từ ý tưởng/ảnh tham khảo: dựng 3D → duyệt mẫu → in/đổ resin → sơn tay → gửi ảnh tiến độ",
+      minVnd: 2500000,
+      minUsd: 150,
+    },
+    {
       key: "design3d",
+      tier: "secondary",
       name: "Thiết kế file in 3D",
-      desc: "Dựng mô hình 3D từ ý tưởng hoặc hình tham khảo của bạn, xuất file sẵn sàng để in.",
-      minVnd: 100000,
-      maxVnd: 500000,
+      desc: "Dựng mô hình 3D từ ý tưởng hoặc ảnh tham khảo, xuất file sẵn sàng để in",
+      minVnd: 300000,
+      minUsd: 20,
     },
     {
       key: "print3d",
-      name: "In 3D",
-      desc: "In 3D mô hình theo file của bạn.",
-      minVnd: 50000,
-      maxVnd: 300000,
-    },
-    {
-      key: "software",
-      name: "Thiết kế phần mềm",
-      desc: "Phát triển phần mềm theo yêu cầu, tính giá theo từng chức năng.",
-      minVnd: 500000,
-      maxVnd: null,
+      tier: "secondary",
+      name: "In 3D theo file",
+      desc: "In 3D resin/FDM theo file khách cung cấp (áp dụng giá trị đơn tối thiểu)",
+      minVnd: 200000,
+      minUsd: 15,
+      minOrder: true,
     },
   ],
   shipping: {
@@ -414,14 +479,20 @@ const vi: Content = {
     servicesTitle: "Dịch vụ & bảng giá",
     servicesLead:
       "Giá tham khảo bằng VND. Giá cuối cùng phụ thuộc kích thước và độ phức tạp, sẽ được báo trước khi bắt đầu.",
+    servicesSecondaryTitle: "Hỗ trợ 3D",
     priceFrom: "Từ",
-    perFeature: "mỗi chức năng",
+    minOrderPrefix: "Đơn tối thiểu từ",
     priceLabel: "Giá",
     priceOnRequest: "Liên hệ để báo giá",
+    priceNote:
+      "Giá cuối cùng phụ thuộc kích thước và độ phức tạp, sẽ được báo trước khi bắt đầu.",
     leadTimeLabel: "Thời gian thực hiện",
     quotedPerOrder: "Báo theo từng đơn",
     contactFacebook: "Nhắn tin Facebook",
     contactZalo: "Nhắn tin Zalo",
+    contactEmail: "Gửi Email",
+    quickOrderGuide:
+      "Để nhận báo giá trong 24h, gửi kèm 3 thông tin: (1) Ảnh tham khảo/ý tưởng, (2) Kích thước mong muốn, (3) Thời gian cần nhận.",
     contactProductHint: "Nhắn tên tác phẩm bạn quan tâm và nước nhận hàng.",
     shippingLink: "Vận chuyển & thuế nhập khẩu",
     commissionLink: "Đặt làm theo yêu cầu",
@@ -482,10 +553,9 @@ const en: Content = {
         external: true,
       },
       {
-        label: "Message on Zalo",
-        href: ZALO_URL,
+        label: "Send an Email",
+        href: EMAIL_URL,
         variant: "secondary",
-        external: true,
       },
       { label: "View works", href: "#works", variant: "quiet" },
     ],
@@ -495,31 +565,50 @@ const en: Content = {
     title: "A small studio for miniature art",
     body: "Timond Lab blends technology and craftsmanship: every piece goes from idea to 3D model, print, resin, hand painting and careful packaging.",
     makes: ["Custom miniatures", "Figure painting", "Diorama design"],
-    software: "The studio also builds software.",
     values:
       "Quality first · Handcrafted · Attention to detail · Always learning",
   },
   services: [
     {
+      key: "figure",
+      tier: "primary",
+      name: "Hand-Painted Resin Figure",
+      desc: "High-detail resin figure painted by hand, released in limited batches or made to order",
+      minVnd: 650000,
+      minUsd: 45,
+    },
+    {
+      key: "diorama",
+      tier: "primary",
+      name: "Desktop & Architectural Diorama",
+      desc: "Storytelling miniature scene or architectural landmark (such as Tháp Nghinh Phong), with optional LED lighting & display case",
+      minVnd: 1500000,
+      minUsd: 95,
+    },
+    {
+      key: "custom",
+      tier: "primary",
+      name: "Full Custom Commission",
+      desc: "One-of-a-kind piece from your idea or reference photos: 3D modeling → approval → resin printing → hand painting with progress photos",
+      minVnd: 2500000,
+      minUsd: 150,
+    },
+    {
       key: "design3d",
-      name: "3D print file design",
-      desc: "We model your idea or reference images in 3D and export a file that is ready to print.",
-      minVnd: 100000,
-      maxVnd: 500000,
+      tier: "secondary",
+      name: "3D Print File Design",
+      desc: "Custom 3D modeling from your idea or references, delivered as print-ready STL",
+      minVnd: 300000,
+      minUsd: 20,
     },
     {
       key: "print3d",
-      name: "3D printing",
-      desc: "3D printing from your file.",
-      minVnd: 50000,
-      maxVnd: 300000,
-    },
-    {
-      key: "software",
-      name: "Software development",
-      desc: "Custom software, priced by feature.",
-      minVnd: 500000,
-      maxVnd: null,
+      tier: "secondary",
+      name: "3D Printing Service",
+      desc: "Resin/FDM 3D printing from your provided file (minimum order applies)",
+      minVnd: 200000,
+      minUsd: 15,
+      minOrder: true,
     },
   ],
   shipping: {
@@ -614,15 +703,24 @@ const en: Content = {
     faqTitle: "Frequently asked questions",
     servicesTitle: "Services & pricing",
     servicesLead:
-      "Indicative prices in VND. The final price depends on size and complexity and is quoted before work starts.",
+      "Indicative prices in USD. The final price depends on size and complexity and is quoted before work starts.",
+    servicesSecondaryTitle: "3D Support",
+    // TODO: bổ sung link Etsy nếu có
+    internationalPaymentNote:
+      "Prices exclude international shipping. Worldwide tracked shipping quoted per order. International payment supported via PayPal.",
     priceFrom: "From",
-    perFeature: "per feature",
+    minOrderPrefix: "Min. order",
     priceLabel: "Price",
     priceOnRequest: "Price on request",
+    priceNote:
+      "Final price depends on size and complexity and is quoted before work starts.",
     leadTimeLabel: "Lead time",
     quotedPerOrder: "Quoted per order",
     contactFacebook: "Message on Facebook",
     contactZalo: "Message on Zalo",
+    contactEmail: "Send an Email",
+    quickOrderGuide:
+      "To get a quote within 24h, send 3 details: (1) Reference photo or idea, (2) Desired size, (3) Target delivery date.",
     contactProductHint: "Tell us which piece you like and where to ship it.",
     shippingLink: "Shipping & import duties",
     commissionLink: "Request a commission",
@@ -686,14 +784,37 @@ export function processChapters(
   return c.journeySteps.map((title, i) => ({ title, text: texts[i] }));
 }
 
-/** "100,000–500,000 VND" or "From 500,000 VND per feature", built from the numbers so HTML, markdown and JSON-LD agree. */
+/**
+ * Formatted starting / minimum price built from the numbers so HTML, markdown and JSON-LD agree.
+ * VI renders VND ("Từ 650.000 VND" / "Đơn tối thiểu từ 200.000 VND").
+ * EN renders USD ("From $45 USD" / "Min. order $15 USD").
+ */
 export function servicePrice(locale: Locale, s: Service): string {
-  const n = new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US");
   const ui = content[locale].ui;
-  if (s.maxVnd === null) {
-    return `${ui.priceFrom} ${n.format(s.minVnd)} VND ${ui.perFeature}`;
+  if (locale === "vi") {
+    const formatted = new Intl.NumberFormat("vi-VN").format(s.minVnd);
+    const prefix = s.minOrder ? ui.minOrderPrefix : ui.priceFrom;
+    return `${prefix} ${formatted} VND`;
   }
-  return `${n.format(s.minVnd)}–${n.format(s.maxVnd)} VND`;
+  const formatted = new Intl.NumberFormat("en-US").format(s.minUsd);
+  const prefix = s.minOrder ? ui.minOrderPrefix : ui.priceFrom;
+  return `${prefix} $${formatted} USD`;
+}
+
+/** Starting price label for a product card or detail page, or `null` when unavailable. */
+export function productStartingPrice(
+  locale: Locale,
+  p: Product,
+): string | null {
+  const ui = content[locale].ui;
+  if (locale === "vi") {
+    if (p.priceVnd === null) return null;
+    const formatted = new Intl.NumberFormat("vi-VN").format(p.priceVnd);
+    return `${ui.priceFrom} ${formatted} VND`;
+  }
+  if (p.priceUsd === null) return null;
+  const formatted = new Intl.NumberFormat("en-US").format(p.priceUsd);
+  return `${ui.priceFrom} $${formatted} USD`;
 }
 
 export function getContent(locale: Locale): Content {

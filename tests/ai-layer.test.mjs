@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { platform } from "node:process";
 
 const root = resolve(import.meta.dirname, "..");
 const dist = (rel) => resolve(root, "dist", rel);
@@ -32,7 +33,11 @@ const decode = (s) =>
     .replace(/&quot;/g, '"');
 
 before(() => {
-  execFileSync("npx", ["astro", "build"], { cwd: root, stdio: "pipe" });
+  execFileSync("npx", ["astro", "build"], {
+    cwd: root,
+    stdio: "pipe",
+    shell: platform === "win32",
+  });
 });
 
 describe("markdown twins", () => {
@@ -67,43 +72,92 @@ describe("markdown twins", () => {
     }
   });
 
-  it("lists both chat channels", () => {
-    for (const [, md] of PAGES.filter((p) => p[1].includes("commission"))) {
-      assert.match(read(md), /https:\/\/m\.me\/timondlab/);
-      assert.match(read(md), /https:\/\/zalo\.me\/84856694766/);
+  it("lists locale-appropriate contact channels and quick-order guide", () => {
+    const vi = read("commission.md");
+    assert.match(vi, /https:\/\/m\.me\/timondlab/);
+    assert.match(vi, /https:\/\/zalo\.me\/84856694766/);
+    assert.match(vi, /Gửi Email: timondlab@gmail\.com/);
+    assert.match(vi, /Để nhận báo giá trong 24h/);
+
+    const en = read("en/commission.md");
+    assert.match(en, /https:\/\/m\.me\/timondlab/);
+    assert.match(en, /Send an Email: timondlab@gmail\.com/);
+    assert.doesNotMatch(en, /zalo\.me/);
+    assert.match(en, /To get a quote within 24h/);
+  });
+
+  it("removes all software claims across markdown twins", () => {
+    for (const f of ["llms.txt", "llms-full.txt", ...PAGES.map((p) => p[1])]) {
+      assert.doesNotMatch(
+        read(f),
+        /phần mềm|Software development|(?<![\d.])500\.000|(?<![\d,])500,000/i,
+        f,
+      );
     }
   });
 });
 
 describe("service prices", () => {
-  it("show the owner's ranges on the commission page and in markdown", () => {
+  it("show primary art lines and secondary 3D support in VND (VI) and USD (EN)", () => {
     const vi = read("commission/index.html");
-    assert.match(vi, /100\.000–500\.000 VND/);
-    assert.match(vi, /50\.000–300\.000 VND/);
-    assert.match(vi, /Từ 500\.000 VND mỗi chức năng/);
+    assert.match(vi, /Từ 650\.000 VND/);
+    assert.match(vi, /Từ 1\.500\.000 VND/);
+    assert.match(vi, /Từ 2\.500\.000 VND/);
+    assert.match(vi, /Hỗ trợ 3D/);
+    assert.match(vi, /Từ 300\.000 VND/);
+    assert.match(vi, /Đơn tối thiểu từ 200\.000 VND/);
+
     const en = read("en/commission.md");
-    assert.match(en, /100,000–500,000 VND/);
-    assert.match(en, /50,000–300,000 VND/);
-    assert.match(en, /From 500,000 VND per feature/);
+    assert.match(en, /From \$45 USD/);
+    assert.match(en, /From \$95 USD/);
+    assert.match(en, /From \$150 USD/);
+    assert.match(en, /### 3D Support/);
+    assert.match(en, /From \$20 USD/);
+    assert.match(en, /Min\. order \$15 USD/);
+    assert.match(en, /International payment supported via PayPal\./);
+    assert.doesNotMatch(en, /VND/);
   });
 
   it("appear on both home pages", () => {
-    assert.match(read("index.html"), /100\.000–500\.000 VND/);
-    assert.match(read("en/index.html"), /100,000–500,000 VND/);
+    assert.match(read("index.html"), /Từ 650\.000 VND/);
+    assert.match(read("en/index.html"), /From \$45 USD/);
+    assert.doesNotMatch(read("en/index.html"), /VND/);
   });
 
-  it("have Service JSON-LD with VND price specifications", () => {
-    const html = read("en/commission/index.html");
-    const blocks = [
-      ...html.matchAll(
+  it("have Service JSON-LD with USD on EN and VND on VI (5 offerings, no software)", () => {
+    const enHtml = read("en/commission/index.html");
+    const enBlocks = [
+      ...enHtml.matchAll(
         /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
       ),
     ].map((m) => JSON.parse(m[1]));
-    const services = blocks.filter((b) => b["@type"] === "Service");
-    assert.equal(services.length, 3);
-    const software = services.find((s) => s.name === "Software development");
-    assert.equal(software.offers.priceSpecification.minPrice, 500000);
-    assert.equal(software.offers.priceSpecification.maxPrice, undefined);
+    const enServices = enBlocks.filter((b) => b["@type"] === "Service");
+    assert.equal(enServices.length, 5);
+    assert.ok(
+      enServices.every((s) => s.offers.priceCurrency === "USD"),
+      "EN services must use USD",
+    );
+    const enPrint = enServices.find((s) => s.name === "3D Printing Service");
+    assert.equal(enPrint.offers.priceSpecification.minPrice, 15);
+    assert.equal(enPrint.offers.priceSpecification.maxPrice, undefined);
+    assert.match(enPrint.description, /\. Min\. order \$15 USD$/);
+    assert.equal(
+      enServices.find((s) => s.name === "Software development"),
+      undefined,
+    );
+
+    const viHtml = read("commission/index.html");
+    const viBlocks = [
+      ...viHtml.matchAll(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+      ),
+    ].map((m) => JSON.parse(m[1]));
+    const viServices = viBlocks.filter((b) => b["@type"] === "Service");
+    assert.equal(viServices.length, 5);
+    assert.ok(
+      viServices.every((s) => s.offers.priceCurrency === "VND"),
+      "VI services must use VND",
+    );
   });
 });
 
@@ -139,13 +193,14 @@ describe("markdown stays in sync with the HTML", () => {
     }
   });
 
-  it("product price and lead time text match", () => {
-    assert.match(read("products/miniature-diorama.md"), /Liên hệ để báo giá/);
-    assert.match(read("en/products/resin-figure.md"), /Price on request/);
+  it("product starting price and lead time text match", () => {
+    assert.match(read("products/miniature-diorama.md"), /Từ 1\.500\.000 VND/);
+    assert.match(read("en/products/resin-figure.md"), /From \$45 USD/);
     assert.match(
       read("products/miniature-diorama/index.html"),
-      /Liên hệ để báo giá/,
+      /Từ 1\.500\.000 VND/,
     );
+    assert.match(read("en/products/resin-figure/index.html"), /From \$45 USD/);
   });
 });
 
@@ -195,14 +250,20 @@ describe("discovery", () => {
       "PerplexityBot",
       "Google-Extended",
     ]) {
-      assert.match(r, new RegExp(`User-agent: ${bot}\\nAllow: /`));
+      assert.match(r, new RegExp(`User-agent: ${bot}\\r?\\nAllow: /`));
     }
     assert.match(r, /Sitemap: https:\/\/timondlab\.com\/sitemap-index\.xml/);
   });
 
   it("_headers serves markdown as UTF-8", () => {
     const h = read("_headers");
-    assert.match(h, /\/\*\.md\n\s+Content-Type: text\/markdown; charset=utf-8/);
-    assert.match(h, /\/llms\.txt\n\s+Content-Type: text\/plain; charset=utf-8/);
+    assert.match(
+      h,
+      /\/\*\.md\r?\n\s+Content-Type: text\/markdown; charset=utf-8/,
+    );
+    assert.match(
+      h,
+      /\/llms\.txt\r?\n\s+Content-Type: text\/plain; charset=utf-8/,
+    );
   });
 });

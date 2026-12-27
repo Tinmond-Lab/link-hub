@@ -1,21 +1,47 @@
 ---
-import { MESSENGER_URL, ZALO_URL, getContent } from "../i18n/content";
+import {
+  EMAIL_URL,
+  MESSENGER_URL,
+  ZALO_URL,
+  getContent,
+} from "../i18n/content";
 import type { Locale } from "../i18n/locales";
 
 interface Props {
   locale: Locale;
+  showQuickOrder?: boolean;
 }
 
-const { ui: t } = getContent(Astro.props.locale);
+const { locale, showQuickOrder = true } = Astro.props;
+const { ui: t } = getContent(locale);
 ---
 
-<div class="contact-buttons">
-  <a href={MESSENGER_URL} class="btn btn-primary" target="_blank" rel="noopener"
-    >{t.contactFacebook}</a
-  >
-  <a href={ZALO_URL} class="btn btn-secondary" target="_blank" rel="noopener"
-    >{t.contactZalo}</a
-  >
+<div class="contact-wrap">
+  <div class="contact-buttons">
+    <a
+      href={MESSENGER_URL}
+      class="btn btn-primary"
+      target="_blank"
+      rel="noopener">{t.contactFacebook}</a
+    >
+    {
+      locale === "vi" ? (
+        <a
+          href={ZALO_URL}
+          class="btn btn-secondary"
+          target="_blank"
+          rel="noopener"
+        >
+          {t.contactZalo}
+        </a>
+      ) : (
+        <a href={EMAIL_URL} class="btn btn-secondary">
+          {t.contactEmail}
+        </a>
+      )
+    }
+  </div>
+  {showQuickOrder && <p class="quick-order">{t.quickOrderGuide}</p>}
 </div>
 
 <style>
@@ -23,5 +49,12 @@ const { ui: t } = getContent(Astro.props.locale);
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+  }
+  .quick-order {
+    margin: 14px 0 0;
+    max-width: 56ch;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
   }
 </style>

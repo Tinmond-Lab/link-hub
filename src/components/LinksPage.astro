@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SocialList from "./SocialList.astro";
-import { getContent } from "../i18n/content";
+import { activeSalesChannels, getContent } from "../i18n/content";
 import { localePath, type Locale } from "../i18n/locales";
 
 interface Props {
@@ -11,6 +11,10 @@ interface Props {
 const { locale } = Astro.props;
 const content = getContent(locale);
 const ui = content.ui;
+const socialHrefs = new Set(content.socials.map((s) => s.href));
+const extraChannels = activeSalesChannels.filter(
+  (ch) => !socialHrefs.has(ch.href),
+);
 ---
 
 <BaseLayout
@@ -33,6 +37,24 @@ const ui = content.ui;
       >{ui.visitStudio}</a
     >
     <SocialList locale={locale} />
+    {
+      extraChannels.length > 0 && (
+        <ul class="channel-list">
+          {extraChannels.map((ch) => (
+            <li>
+              <a
+                href={ch.href}
+                target="_blank"
+                rel="noopener"
+                class="channel-item"
+              >
+                <span class="channel-name">{ch.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
   </section>
 </BaseLayout>
 
@@ -62,5 +84,35 @@ const ui = content.ui;
   .visit {
     justify-content: center;
     min-height: 48px;
+  }
+  .channel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .channel-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .channel-item:hover {
+    background: var(--surface-2);
+    border-color: var(--accent);
+  }
+  .channel-name {
+    font-weight: 600;
   }
 </style>

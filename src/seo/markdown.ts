@@ -1,9 +1,11 @@
 import {
+  EMAIL_ADDRESS,
   LATEST_VIDEO_URL,
   MESSENGER_URL,
   ZALO_URL,
   getContent,
   processChapters,
+  productStartingPrice,
   servicePrice,
 } from "../i18n/content";
 import { SITE_URL, localePath, locales, type Locale } from "../i18n/locales";
@@ -39,25 +41,45 @@ const htmlUrl = (locale: Locale, path: string) =>
   `${SITE_URL}${localePath(locale, path)}`;
 
 function contactLines(locale: Locale): string[] {
-  const { ui, socials } = getContent(locale);
-  const email = socials.find((s) => s.key === "email");
+  const { ui } = getContent(locale);
+  if (locale === "vi") {
+    return [
+      `- ${ui.contactFacebook}: ${MESSENGER_URL}`,
+      `- ${ui.contactZalo}: ${ZALO_URL}`,
+      `- ${ui.contactEmail}: ${EMAIL_ADDRESS}`,
+      "",
+      ui.quickOrderGuide,
+    ];
+  }
   return [
     `- ${ui.contactFacebook}: ${MESSENGER_URL}`,
-    `- ${ui.contactZalo}: ${ZALO_URL}`,
-    ...(email ? [`- Email: ${email.handle}`] : []),
+    `- ${ui.contactEmail}: ${EMAIL_ADDRESS}`,
+    "",
+    ui.quickOrderGuide,
   ];
 }
 
 function servicesSection(locale: Locale): string[] {
   const c = getContent(locale);
+  const primary = c.services.filter((s) => s.tier === "primary");
+  const secondary = c.services.filter((s) => s.tier === "secondary");
   return [
     `## ${c.ui.servicesTitle}`,
     "",
     c.ui.servicesLead,
     "",
-    ...c.services.map(
+    ...primary.map(
       (s) => `- **${s.name}**: ${servicePrice(locale, s)}. ${s.desc}`,
     ),
+    "",
+    `### ${c.ui.servicesSecondaryTitle}`,
+    "",
+    ...secondary.map(
+      (s) => `- **${s.name}**: ${servicePrice(locale, s)}. ${s.desc}`,
+    ),
+    ...(c.ui.internationalPaymentNote
+      ? ["", c.ui.internationalPaymentNote]
+      : []),
   ];
 }
 
@@ -80,11 +102,13 @@ function home(locale: Locale): string[] {
     "",
     `## ${ui.worksTitle}`,
     "",
-    ...c.products.map((p) =>
-      p.slug
-        ? `- [${p.name}](${htmlUrl(locale, `/products/${p.slug}/`)}): ${p.desc}`
-        : `- ${p.name}: ${p.desc}`,
-    ),
+    ...c.products.map((p) => {
+      const startPrice = productStartingPrice(locale, p);
+      const priceSuffix = startPrice ? ` (${startPrice})` : "";
+      return p.slug
+        ? `- [${p.name}](${htmlUrl(locale, `/products/${p.slug}/`)})${priceSuffix}: ${p.desc}`
+        : `- ${p.name}: ${p.desc}`;
+    }),
     "",
     `## ${ui.processTitle}`,
     "",
@@ -97,8 +121,6 @@ function home(locale: Locale): string[] {
     c.about.body,
     "",
     ...c.about.makes.map((m) => `- ${m}`),
-    "",
-    c.about.software,
     "",
     ...servicesSection(locale),
     "",
@@ -181,7 +203,7 @@ function product(locale: Locale, slug: string): string[] {
   const c = getContent(locale);
   const { ui } = c;
   const p = c.products.find((x) => x.slug === slug)!;
-  const price = p.priceUsd === null ? ui.priceOnRequest : `$${p.priceUsd} USD`;
+  const price = productStartingPrice(locale, p) ?? ui.priceOnRequest;
   return [
     `# ${p.name}`,
     "",
@@ -189,6 +211,8 @@ function product(locale: Locale, slug: string): string[] {
     "",
     `- ${ui.priceLabel}: ${price}`,
     `- ${ui.leadTimeLabel}: ${p.leadTime ?? ui.quotedPerOrder}`,
+    "",
+    ui.priceNote,
     "",
     `## ${ui.navCommission}`,
     "",
