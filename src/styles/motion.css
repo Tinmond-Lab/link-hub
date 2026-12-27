@@ -33,7 +33,7 @@
 @keyframes media-in {
   from {
     opacity: 0;
-    scale: 1.08;
+    scale: 1.06;
   }
   to {
     opacity: 1;
@@ -52,6 +52,15 @@
   }
 }
 
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /* Staggered groups: each child enters a beat after the previous one. The page script sets --i. */
 html.js [data-stagger] > * {
   opacity: 0;
@@ -65,37 +74,6 @@ html.js [data-stagger] > * {
 html.js [data-stagger].is-visible > * {
   opacity: 1;
   transform: none;
-}
-
-/* Thin progress line along the top edge, driven by scroll position (no JS). */
-.scroll-progress {
-  display: none;
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 60;
-  height: 2px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  pointer-events: none;
-  animation: scroll-grow linear both;
-}
-
-/*
- * The scroll timeline lives in its own @supports rule on purpose: when it sat in the same
- * rule, the CSS minifier folded it into the `animation` shorthand and browsers dropped it.
- */
-@supports (animation-timeline: scroll()) {
-  .scroll-progress {
-    display: block;
-    animation-timeline: scroll(root);
-  }
-}
-
-@keyframes scroll-grow {
-  to {
-    transform: scaleX(1);
-  }
 }
 
 /* Page to page: a soft cross-fade, with the header held still. */
@@ -148,10 +126,6 @@ html.js [data-stagger].is-visible > * {
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
-  }
-
-  .scroll-progress {
-    display: none !important;
   }
 
   html.js [data-stagger] > * {

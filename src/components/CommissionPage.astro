@@ -3,7 +3,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { getContent } from "../i18n/content";
 import ContactButtons from "./ContactButtons.astro";
 import ServiceList from "./ServiceList.astro";
-import { servicesJsonLd } from "../seo/jsonld";
+import Faq from "./home/Faq.astro";
+import { faqJsonLd, servicesJsonLd } from "../seo/jsonld";
 import type { Locale } from "../i18n/locales";
 
 interface Props {
@@ -20,37 +21,40 @@ const c = content.commission;
   path="/commission/"
   title={`${c.title} · Timond Lab`}
   description={c.intro}
-  jsonLd={servicesJsonLd(locale)}
+  jsonLd={[...servicesJsonLd(locale), faqJsonLd(locale)]}
 >
-  <article class="page">
-    <h1>{c.title}</h1>
-    <p class="lead">{c.intro}</p>
+  <div class="surface-paper">
+    <article class="page">
+      <h1>{c.title}</h1>
+      <p class="lead">{c.intro}</p>
 
-    <h2>{content.ui.servicesTitle}</h2>
-    <p class="lead">{content.ui.servicesLead}</p>
-    <div class="svc"><ServiceList locale={locale} /></div>
+      <h2>{content.ui.servicesTitle}</h2>
+      <p class="lead">{content.ui.servicesLead}</p>
+      <div class="svc"><ServiceList locale={locale} /></div>
 
-    <h2>{c.stepsTitle}</h2>
-    <ol class="steps">
-      {
-        c.steps.map((s) => (
-          <li class="step">
-            <strong>{s.title}</strong>
-            <span>{s.text}</span>
-          </li>
-        ))
-      }
-    </ol>
+      <h2>{c.stepsTitle}</h2>
+      <ol class="steps">
+        {
+          c.steps.map((s) => (
+            <li class="step">
+              <strong>{s.title}</strong>
+              <span>{s.text}</span>
+            </li>
+          ))
+        }
+      </ol>
 
-    <h2>{c.includeTitle}</h2>
-    <ul class="include">
-      {c.include.map((item) => <li>{item}</li>)}
-    </ul>
+      <h2>{c.includeTitle}</h2>
+      <ul class="include">
+        {c.include.map((item) => <li>{item}</li>)}
+      </ul>
 
-    <div class="contact">
-      <ContactButtons locale={locale} />
-    </div>
-  </article>
+      <div class="contact">
+        <ContactButtons locale={locale} />
+      </div>
+    </article>
+  </div>
+  <Faq locale={locale} />
 </BaseLayout>
 
 <style>
@@ -58,16 +62,18 @@ const c = content.commission;
     margin-top: 32px;
   }
   .page {
-    max-width: 760px;
+    max-width: 960px;
     margin: 0 auto;
-    padding: 48px var(--gutter) 0;
+    padding: 72px var(--gutter) 80px;
   }
   h1 {
     margin: 0 0 16px;
+    color: #1c1c1a;
     font-size: clamp(34px, 6vw, 56px);
   }
   h2 {
     margin: 56px 0 20px;
+    color: #1c1c1a;
     font-size: clamp(22px, 3vw, 28px);
   }
   .svc {
@@ -75,7 +81,8 @@ const c = content.commission;
   }
   .lead {
     margin: 0;
-    color: var(--muted);
+    max-width: 62ch;
+    color: #585856;
     font-size: 18px;
   }
   .steps {
@@ -89,39 +96,41 @@ const c = content.commission;
     grid-template-columns: 48px 1fr;
     column-gap: 16px;
     padding: 20px 0;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid #dbdbdb;
     counter-increment: step;
   }
   .step:last-child {
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid #dbdbdb;
   }
   .step::before {
     content: counter(step, decimal-leading-zero);
     grid-row: span 2;
-    color: var(--accent);
-    font-size: 13px;
+    color: var(--accent-dark);
+    font-family: var(--font-mono);
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.14em;
-    line-height: 1.9;
+    line-height: 2;
   }
   .step strong {
+    color: #1c1c1a;
     font-family: var(--font-heading);
     font-size: 18px;
     font-weight: 600;
     letter-spacing: -0.02em;
   }
   .step span {
-    color: var(--muted);
+    color: #585856;
   }
   .include {
     margin: 0 0 40px;
     padding-left: 20px;
-    color: var(--muted);
+    color: #585856;
   }
   .include li {
     margin-bottom: 8px;
   }
   .include li::marker {
-    color: var(--accent);
+    color: var(--accent-dark);
   }
 </style>

@@ -1,13 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "./home/Hero.astro";
-import Works from "./home/Works.astro";
 import Process from "./home/Process.astro";
-import LatestVideo from "./home/LatestVideo.astro";
-import About from "./home/About.astro";
+import Works from "./home/Works.astro";
 import CommissionBand from "./home/CommissionBand.astro";
-import Faq from "./home/Faq.astro";
-import { faqJsonLd, organizationJsonLd } from "../seo/jsonld";
+import { organizationJsonLd } from "../seo/jsonld";
 import type { Locale } from "../i18n/locales";
 
 interface Props {
@@ -20,13 +17,11 @@ const { locale } = Astro.props;
 <BaseLayout
   locale={locale}
   path="/"
-  jsonLd={[organizationJsonLd(locale), faqJsonLd(locale)]}
+  jsonLd={[organizationJsonLd(locale)]}
+  showTicket={true}
 >
   <Hero locale={locale} />
-  <Works locale={locale} />
   <Process locale={locale} />
-  <LatestVideo locale={locale} />
-  <About locale={locale} />
+  <Works locale={locale} />
   <CommissionBand locale={locale} />
-  <Faq locale={locale} />
 </BaseLayout>

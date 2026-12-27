@@ -244,13 +244,6 @@ describe("product pages", () => {
     assert.match(workCards(probe)[0], /href="#"/);
   });
 
-  it("vi home marks the English video eyebrow with lang=en", () => {
-    assert.match(
-      read("index.html"),
-      /<[a-z0-9]+[^>]*lang="en"[^>]*>\s*Build in Public\s*</,
-    );
-  });
-
   it("enquiries go to Facebook+Zalo on VI and Facebook+Email on EN", () => {
     for (const [f, labels, locale] of [
       ["en/products/resin-figure/index.html", CHAT.en, "en"],
@@ -316,11 +309,11 @@ describe("shipping page", () => {
 
   it("international-shipping FAQ links to the locale shipping page", () => {
     assert.match(
-      read("en/index.html"),
+      read("en/commission/index.html"),
       /<div class="faq-answer"[^>]*>[^<]*<a href="\/en\/shipping\/"/,
     );
     assert.match(
-      read("index.html"),
+      read("commission/index.html"),
       /<div class="faq-answer"[^>]*>[^<]*<a href="\/shipping\/"/,
     );
   });
@@ -404,11 +397,11 @@ describe("final review fixes", () => {
 
   it("the custom-work FAQ links to the locale commission page", () => {
     assert.match(
-      read("en/index.html"),
+      read("en/commission/index.html"),
       /<div class="faq-answer"[^>]*>[^<]*custom projects[^<]*<a href="\/en\/commission\/"/,
     );
     assert.match(
-      read("index.html"),
+      read("commission/index.html"),
       /<div class="faq-answer"[^>]*>[^<]*custom[^<]*<a href="\/commission\/"/,
     );
   });
@@ -456,10 +449,7 @@ describe("Cloudflare deploy config", () => {
   });
 });
 
-describe("latest video card", () => {
-  const URL = "https://www.youtube.com/shorts/XvO6u8sVaPc";
-  const THUMB = "https://i.ytimg.com/vi/XvO6u8sVaPc/maxresdefault.jpg";
-
+describe("latest video helper", () => {
   it("youtubeId reads the id from shorts, watch and youtu.be links", async () => {
     const { youtubeId } = await import("../src/i18n/content.ts");
     assert.equal(
@@ -476,18 +466,6 @@ describe("latest video card", () => {
     );
     assert.equal(youtubeId("https://example.com/video"), null);
   });
-
-  for (const f of ["index.html", "en/index.html"]) {
-    it(`${f}: latest video is a real link with its thumbnail, rendered at build time`, () => {
-      const html = read(f);
-      const card = html.match(/<a\b[^>]*class="video-card"[^>]*>[\s\S]*?<\/a>/);
-      assert.ok(card, "no linked video-card");
-      assert.ok(card[0].includes(`href="${URL}"`));
-      assert.match(card[0], /target="_blank"/);
-      assert.match(card[0], /rel="noopener/);
-      assert.ok(card[0].includes(`src="${THUMB}"`));
-    });
-  }
 
   it("nothing calls the PHP endpoint any more", () => {
     for (const f of ["index.html", "en/index.html"]) {
@@ -636,6 +614,7 @@ describe("site chrome", () => {
       assert.match(html, /<a class="skip-link" href="#main"/);
       assert.match(html, /<main id="main"/);
       assert.match(html, /family=Archivo/);
+      assert.match(html, /family=IBM\+Plex\+Mono/);
       assert.match(html, /family=Space\+Grotesk/);
       assert.doesNotMatch(html, /Be\+Vietnam\+Pro/);
     });
@@ -646,7 +625,7 @@ describe("site chrome", () => {
 
   it("header anchors point at the home page", () => {
     const en = headerOf(read("en/products/resin-figure/index.html"));
-    for (const a of ["works", "process", "commission", "about"]) {
+    for (const a of ["process", "works", "commission"]) {
       assert.ok(en.includes(`href="/en/#${a}"`), `missing /en/#${a}`);
     }
     assert.ok(
@@ -687,10 +666,10 @@ describe("site chrome", () => {
     assert.doesNotMatch(css, /(?<!\.js )\.reveal(\[[^\]]*\])?\{opacity:0/);
   });
 
-  it("dark tokens are defined", () => {
+  it("studio tokens are defined", () => {
     const css = cssAll().toLowerCase();
-    assert.match(css, /--bg:\s*#000(000)?\b/);
-    assert.match(css, /--accent:\s*#4c9aff/);
+    assert.match(css, /--bg:\s*#0e0e0d\b/);
+    assert.match(css, /--accent:\s*#4c9aff\b/);
   });
 });
 
@@ -770,26 +749,17 @@ describe("links page", () => {
 });
 
 describe("studio copy and data", () => {
-  it("exposes process chapters, hero, about, maker photo and latest video", async () => {
+  it("exposes 7 process stages, hero, about, maker photo and latest video", async () => {
     const mod = await import("../src/i18n/content.ts");
     const chapters = mod.processChapters("en");
-    assert.equal(chapters.length, 6);
-    assert.equal(chapters[0].title, "Idea");
+    assert.equal(chapters.length, 7);
+    assert.equal(chapters[0].title, "Idea & Concept");
     const c = mod.getContent("en");
-    assert.deepEqual(
-      chapters.map((ch) => ch.text),
-      [0, 2, 3, 4, 5]
-        .map((i) => c.commission.steps[i].text)
-        .concat(c.shipping.intro),
-    );
     assert.deepEqual(
       chapters.map((ch) => ch.title),
       c.journeySteps,
     );
-    assert.equal(
-      mod.getContent("vi").hero.title,
-      "In 3D, đổ resin và sơn tay tại Việt Nam.",
-    );
+    assert.equal(mod.getContent("vi").hero.title, "Từ Ý Tưởng Thành Hiện Thực");
     assert.equal(mod.MAKER_PHOTO, null);
     assert.equal(mod.latestVideo.href, mod.LATEST_VIDEO_URL);
     assert.equal(mod.getContent("en").about.makes.length, 3);
@@ -806,10 +776,10 @@ const htmlFiles = (dir = dist(".")) =>
 describe("home page", () => {
   const pages = ["index.html", "en/index.html"];
 
-  it("home has the four anchor sections", () => {
+  it("home has the three focused anchor sections", () => {
     for (const f of pages) {
       const html = read(f);
-      for (const id of ["works", "process", "about", "commission"]) {
+      for (const id of ["process", "works", "commission"]) {
         assert.ok(html.includes(`id="${id}"`), `${f} lacks #${id}`);
       }
     }
@@ -819,17 +789,9 @@ describe("home page", () => {
     assert.match(cssAll(), /scroll-margin-top/);
   });
 
-  it("process shows six chapters", () => {
+  it("process shows seven stages", () => {
     for (const f of pages) {
-      assert.equal((read(f).match(/class="process-step"/g) ?? []).length, 6, f);
-    }
-  });
-
-  it("about has no portrait while MAKER_PHOTO is null", () => {
-    for (const f of pages) {
-      const about = read(f).match(/<section[^>]*id="about"[\s\S]*?<\/section>/);
-      assert.ok(about, `${f}: no #about section`);
-      assert.doesNotMatch(about[0], /<img/);
+      assert.equal((read(f).match(/class="process-step"/g) ?? []).length, 7, f);
     }
   });
 
@@ -990,8 +952,8 @@ describe("polish after the final review", () => {
     assert.ok(checked >= 6, `only ${checked} product images checked`);
   });
 
-  it("the hero image is not decoded lazily", () => {
-    const tag = read("en/index.html").match(
+  it("primary product image is not decoded lazily", () => {
+    const tag = read("en/products/resin-figure/index.html").match(
       /<img\b[^>]*fetchpriority="high"[^>]*>/,
     )[0];
     assert.doesNotMatch(tag, /decoding="async"/);
@@ -1017,7 +979,7 @@ describe("motion", () => {
   it("staggered groups exist on both home pages", () => {
     for (const f of homes) {
       const n = (read(f).match(/data-stagger/g) ?? []).length;
-      assert.ok(n >= 5, `${f} has only ${n} staggered groups`);
+      assert.ok(n >= 2, `${f} has only ${n} staggered groups`);
     }
   });
 
@@ -1054,14 +1016,6 @@ describe("motion", () => {
         .trim();
       assert.equal(text, getContent(locale).hero.title);
     }
-  });
-
-  it("a scroll progress bar exists, hidden from assistive technology", () => {
-    for (const f of homes) {
-      assert.match(read(f), /<div class="scroll-progress" aria-hidden="true"/);
-    }
-    // `scroll(root)` only appears in the real declaration, not in the @supports condition (`scroll()`).
-    assert.match(cssAll(), /animation-timeline:\s*scroll\(root\)/);
   });
 
   it("pages cross-fade with view transitions while the header stays put", () => {

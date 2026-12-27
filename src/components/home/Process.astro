@@ -8,113 +8,522 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getContent(locale).ui;
-const chapters = processChapters(locale);
+const stages = processChapters(locale);
 ---
 
-<section id="process" class="section reveal" aria-labelledby="process-title">
+<section
+  id="process"
+  class="cinema-runway"
+  aria-labelledby="process-title"
+  data-scrolly
+  data-active="0"
+  style="--p: 0"
+>
   <span id="journey" class="anchor-alias"></span>
-  <div class="layout">
-    <header class="head">
-      <p class="eyebrow">{t.processEyebrow}</p>
-      <h2 id="process-title" class="section-title">{t.processTitle}</h2>
-    </header>
-    <ol class="chapters" data-stagger>
+
+  <div class="cinema-sticky">
+    <!-- Full-Bleed Desktop Visual Layers (driven by silky lerp interpolation) -->
+    <div class="stage-backdrop" aria-hidden="true">
       {
-        chapters.map((c, i) => (
-          <li class="process-step">
-            <span class="num" aria-hidden="true">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <div>
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-            </div>
-          </li>
+        stages.map((s, i) => (
+          <div
+            class={`stage-frame treatment-${s.treatment}`}
+            data-frame={i}
+            style={
+              i === 0
+                ? "opacity: 1; transform: scale(1.02);"
+                : "opacity: 0; transform: scale(1.05);"
+            }
+          >
+            <img
+              src={s.img}
+              alt={s.imgAlt}
+              width={s.imgWidth}
+              height={s.imgHeight}
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="frame-grid" />
+          </div>
         ))
       }
-    </ol>
+      <div class="cinema-scrim"></div>
+    </div>
+
+    <!-- Visually subtle section heading for landmark & mobile -->
+    <header class="cinema-header">
+      <p class="eyebrow">{t.processEyebrow}</p>
+      <h2 id="process-title" class="cinema-title">{t.processTitle}</h2>
+    </header>
+
+    <!-- Pure Floating Editorial Chapters (ZERO boxes, ZERO pills) -->
+    <div class="chapters-wrap">
+      <ol class="chapters">
+        {
+          stages.map((s, i) => (
+            <li
+              class="process-step"
+              data-stage={i}
+              data-current={i === 0 ? "true" : "false"}
+            >
+              <div class="step-content">
+                <div class={`step-media treatment-${s.treatment}`}>
+                  <img
+                    src={s.img}
+                    alt={s.imgAlt}
+                    width={s.imgWidth}
+                    height={s.imgHeight}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="frame-grid" aria-hidden="true" />
+                </div>
+
+                <h3>
+                  <span>{s.title}</span>
+                </h3>
+
+                <p class="step-text">{s.text}</p>
+
+                {i === stages.length - 1 && (
+                  <div class="step-cta">
+                    <a href="#commission" class="btn btn-primary">
+                      {t.stageFinalCta} ↓
+                    </a>
+                  </div>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <!-- Minimal Right-Edge 01–07 Hairline Rail (Desktop) -->
+    <nav class="stage-rail" aria-label={t.processTitle}>
+      <div class="rail-track" aria-hidden="true">
+        <div class="rail-fill"></div>
+      </div>
+      {
+        stages.map((s, i) => (
+          <button
+            type="button"
+            class="rail-btn"
+            data-jump={i}
+            data-current={i === 0 ? "true" : "false"}
+            aria-label={`${s.num} ${s.title}`}
+          >
+            <span>{s.num}</span>
+          </button>
+        ))
+      }
+    </nav>
   </div>
 </section>
 
 <style>
-  .layout {
-    display: grid;
-    gap: 40px;
+  .cinema-runway {
+    position: relative;
+    background: #0c0c0b;
+    scroll-margin-top: 76px;
+  }
+  .cinema-sticky {
+    position: relative;
+    padding: clamp(64px, 8vw, 96px) var(--gutter);
+  }
+  .stage-backdrop,
+  .stage-rail {
+    display: none;
+  }
+  .cinema-header {
+    max-width: var(--max-width);
+    margin: 0 auto 36px;
+  }
+  .cinema-title {
+    margin: 0;
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem);
+    color: #ffffff;
+  }
+  .chapters-wrap {
+    max-width: var(--max-width);
+    margin: 0 auto;
   }
   .chapters {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
   }
-  .process-step {
+  .step-media {
     position: relative;
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 16px;
-    padding: 28px 0;
-    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 18px;
+    border-radius: 4px;
+    background: #141413;
   }
-  /* A thin accent line sweeps across each step as it arrives, then fades. */
-  .process-step::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: 0;
+  .step-media img {
+    display: block;
     width: 100%;
-    height: 1px;
-    background: var(--accent);
-    opacity: 0;
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-  }
-  .chapters:global(.is-visible) .process-step::before {
-    animation: line-sweep 1.6s var(--ease) both;
-    animation-delay: calc(0.25s + var(--i, 0) * 90ms);
-  }
-  @keyframes line-sweep {
-    0% {
-      opacity: 1;
-      transform: scaleX(0);
-    }
-    55% {
-      opacity: 1;
-      transform: scaleX(1);
-    }
-    100% {
-      opacity: 0;
-      transform: scaleX(1);
-    }
-  }
-  .num {
-    padding-top: 6px;
-    color: var(--accent);
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
+    height: 100%;
+    object-fit: cover;
   }
   h3 {
     margin: 0;
-    font-size: clamp(22px, 2.4vw, 28px);
+    color: #ffffff;
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 4rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
   }
-  p {
-    max-width: 56ch;
-    margin: 8px 0 0;
-    color: var(--muted);
+  h3 span {
+    display: inline-block;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--accent);
   }
+  .step-text {
+    max-width: 34ch;
+    margin: 20px 0 0;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .step-cta {
+    margin-top: 26px;
+  }
+
+  /* Subtle stage treatments so visuals morph organically */
+  .frame-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .treatment-blueprint img {
+    filter: grayscale(1) contrast(1.2) brightness(0.74) sepia(0.24)
+      hue-rotate(174deg) saturate(2);
+  }
+  .treatment-blueprint .frame-grid {
+    opacity: 0.34;
+    background-image:
+      linear-gradient(rgba(130, 200, 255, 0.2) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(130, 200, 255, 0.2) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+  .treatment-wireframe img {
+    filter: grayscale(1) contrast(1.16) brightness(0.86);
+  }
+  .treatment-wireframe .frame-grid {
+    opacity: 0.22;
+    background-image:
+      linear-gradient(rgba(76, 154, 255, 0.24) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(76, 154, 255, 0.24) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .treatment-raw img {
+    filter: contrast(1.05) saturate(0.88);
+  }
+  .treatment-paint img {
+    filter: contrast(1.06) saturate(1.12);
+  }
+  .treatment-finish img {
+    filter: contrast(1.08) saturate(1.14);
+  }
+  .treatment-pack img {
+    filter: contrast(1.04) brightness(0.92);
+  }
+  .treatment-ship img {
+    filter: contrast(1.06) saturate(1.05);
+  }
+
+  /* Desktop Full-Bleed Sticky Cinema */
   @media (min-width: 900px) {
-    .layout {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: 64px;
-      align-items: start;
+    .cinema-runway {
+      height: 600vh;
     }
-    .head {
+    .cinema-sticky {
       position: sticky;
-      top: 112px;
+      top: 0;
+      height: 100svh;
+      width: 100%;
+      overflow: hidden;
+      padding: 0;
+      display: flex;
+      align-items: center;
+    }
+    .stage-backdrop {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: #0c0c0b;
+    }
+    .stage-frame {
+      position: absolute;
+      inset: 0;
+      will-change: opacity, transform;
+    }
+    .stage-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 32%;
+    }
+    .cinema-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(12, 12, 11, 0.86) 0%,
+          rgba(12, 12, 11, 0.54) 38%,
+          rgba(12, 12, 11, 0.08) 72%,
+          rgba(12, 12, 11, 0.35) 100%
+        ),
+        linear-gradient(
+          180deg,
+          rgba(12, 12, 11, 0.45) 0%,
+          transparent 24%,
+          transparent 76%,
+          rgba(12, 12, 11, 0.72) 100%
+        );
+    }
+    .cinema-header {
+      position: absolute;
+      top: 90px;
+      left: var(--gutter);
+      z-index: 4;
+      margin: 0;
+    }
+    .cinema-title {
+      font-size: 13px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.56);
+    }
+    .cinema-header .eyebrow {
+      display: none;
+    }
+    .chapters-wrap {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      padding: 0 var(--gutter);
+    }
+    .chapters {
+      display: grid;
+      max-width: 560px;
     }
     .process-step {
-      grid-template-columns: 80px minmax(0, 1fr);
-      padding: 36px 0;
+      grid-area: 1 / 1;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition:
+        opacity 0.55s var(--ease),
+        transform 0.65s var(--ease),
+        visibility 0s linear 0.55s;
+    }
+    .process-step[data-current="true"] {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+      transition:
+        opacity 0.55s var(--ease),
+        transform 0.65s var(--ease),
+        visibility 0s linear 0s;
+    }
+    .step-media {
+      display: none;
+    }
+    .stage-rail {
+      position: absolute;
+      right: var(--gutter);
+      top: 50%;
+      z-index: 10;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      padding-right: 14px;
+      pointer-events: auto;
+    }
+    .rail-track {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      right: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .rail-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: top center;
+      transform: scaleY(var(--p, 0));
+    }
+    .rail-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0 6px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.42);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: color 0.25s var(--ease-soft);
+    }
+    .rail-btn:hover {
+      color: #ffffff;
+    }
+    .rail-btn[data-current="true"] {
+      color: var(--accent);
+      font-weight: 500;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cinema-runway {
+      height: auto !important;
+    }
+    .cinema-sticky {
+      position: static !important;
+      height: auto !important;
+      display: block !important;
+      padding: 64px var(--gutter) !important;
+    }
+    .stage-backdrop,
+    .stage-rail {
+      display: none !important;
+    }
+    .cinema-header {
+      position: static !important;
+      margin: 0 auto 36px !important;
+    }
+    .chapters {
+      display: flex !important;
+      max-width: none !important;
+    }
+    .process-step {
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
+      pointer-events: auto !important;
+    }
+    .step-media {
+      display: block !important;
     }
   }
 </style>
+
+<script>
+  const runway = document.querySelector<HTMLElement>("[data-scrolly]");
+  if (runway) {
+    const steps = Array.from(
+      runway.querySelectorAll<HTMLElement>(".process-step"),
+    );
+    const frames = Array.from(
+      runway.querySelectorAll<HTMLElement>(".stage-frame"),
+    );
+    const buttons = Array.from(
+      runway.querySelectorAll<HTMLButtonElement>(".rail-btn"),
+    );
+    const total = steps.length;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    let targetP = 0;
+    let currentP = 0;
+    let activeIndex = 0;
+    let rafId = 0;
+
+    const setStage = (idx: number) => {
+      if (idx === activeIndex || idx < 0 || idx >= total) return;
+      activeIndex = idx;
+      runway.dataset.active = String(idx);
+      steps.forEach((el, i) => {
+        el.dataset.current = i === idx ? "true" : "false";
+      });
+      buttons.forEach((btn, i) => {
+        btn.dataset.current = i === idx ? "true" : "false";
+      });
+    };
+
+    const render = (p: number) => {
+      runway.style.setProperty("--p", p.toFixed(4));
+      const pos = p * (total - 1);
+      const idx = Math.min(total - 1, Math.max(0, Math.round(pos)));
+      setStage(idx);
+
+      for (let i = 0; i < total; i++) {
+        const frame = frames[i];
+        if (!frame) continue;
+        const dist = Math.abs(pos - i);
+        const opacity = Math.max(0, 1 - dist * 1.12);
+        const scale = 1.01 + Math.max(0, 1 - dist) * 0.05 + (pos - i) * 0.015;
+        frame.style.opacity = opacity.toFixed(3);
+        frame.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+    };
+
+    const tick = () => {
+      const diff = targetP - currentP;
+      if (reduced || Math.abs(diff) < 0.0004) {
+        currentP = targetP;
+        render(currentP);
+        rafId = 0;
+        return;
+      }
+      currentP += diff * 0.09;
+      render(currentP);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const measureTarget = () => {
+      const rect = runway.getBoundingClientRect();
+      const scrollable = runway.offsetHeight - window.innerHeight;
+      if (scrollable <= 0) return;
+      targetP = Math.min(1, Math.max(0, -rect.top / scrollable));
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("scroll", measureTarget, { passive: true });
+    window.addEventListener("resize", measureTarget, { passive: true });
+    measureTarget();
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.jump ?? 0);
+        const scrollable = runway.offsetHeight - window.innerHeight;
+        if (scrollable > 0 && total > 1) {
+          const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+          const targetY = Math.round(
+            runwayTop + (idx / (total - 1)) * scrollable,
+          );
+          window.scrollTo({
+            top: targetY,
+            behavior: reduced ? "auto" : "smooth",
+          });
+        }
+        setStage(idx);
+      });
+    });
+  }
+</script>

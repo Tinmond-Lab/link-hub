@@ -10,79 +10,171 @@ interface Props {
 const { locale } = Astro.props;
 const { ui: t, socials } = getContent(locale);
 const email = socials.find((s) => s.key === "email");
+const commissionHref = localePath(locale, "/commission/");
 const links = [
-  { href: localePath(locale, "/commission/"), label: t.commissionLink },
+  { href: commissionHref, label: t.commissionLink },
   { href: localePath(locale, "/shipping/"), label: t.shippingLink },
   { href: localePath(locale, "/links/"), label: t.linksPage },
 ];
+const finaleWord = "TIMOND LAB";
 ---
 
 <footer class="site-footer" id="social">
-  <div class="inner">
-    <div class="lead">
-      <p class="tagline" lang={locale === "en" ? undefined : "en"}>
-        {t.footerTagline}
-      </p>
-      {
-        email && (
-          <a class="email" href={email.href}>
-            {email.handle}
-          </a>
-        )
-      }
-      <SocialIcons locale={locale} omit={["email"]} />
+  <div class="finale-banner" aria-hidden="true">
+    <div class="finale-marquee">
+      <div class="finale-track">
+        <span>{finaleWord}</span>
+        <span>{finaleWord}</span>
+        <span>{finaleWord}</span>
+        <span>{finaleWord}</span>
+      </div>
     </div>
-    <ul class="links">
-      {
-        links.map((l) => (
-          <li>
-            <a href={l.href}>{l.label}</a>
-          </li>
-        ))
-      }
-    </ul>
   </div>
-  <p class="copy">© 2026 Timond Lab</p>
+
+  <div class="footer-strip">
+    <div class="strip-inner">
+      <div class="strip-brand">
+        <p class="tagline" lang={locale === "en" ? undefined : "en"}>
+          {t.footerTagline}
+        </p>
+        <div class="meta-line">
+          {
+            email && (
+              <a class="email" href={email.href}>
+                {email.handle}
+              </a>
+            )
+          }
+          <span class="sep" aria-hidden="true">·</span>
+          <p class="copy">© 2026 TIMOND LAB</p>
+        </div>
+      </div>
+
+      <div class="strip-nav">
+        <ul class="links">
+          {
+            links.map((l) => (
+              <li>
+                <a href={l.href}>{l.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+        <SocialIcons locale={locale} omit={["email"]} />
+      </div>
+    </div>
+  </div>
 </footer>
 
 <style>
   .site-footer {
-    margin-top: 96px;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
+    background: #0e0e0d;
+    color: var(--text);
   }
-  .inner {
+
+  /* Iconic full-bleed Timond Lab cobalt blue finale banner */
+  .finale-banner {
+    position: relative;
+    width: 100%;
+    min-height: clamp(260px, 38vw, 480px);
+    background: #1e50a2;
+    overflow: hidden;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 32px;
+    align-items: center;
+    justify-content: center;
+  }
+  .finale-marquee {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    user-select: none;
+  }
+  .finale-track {
+    display: flex;
+    align-items: center;
+    gap: clamp(36px, 6vw, 88px);
+    width: max-content;
+    color: rgba(255, 255, 255, 0.96);
+    font-family: var(--font-heading);
+    font-size: clamp(6.5rem, 23vw, 21rem);
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    animation: marquee-scroll 26s linear infinite;
+  }
+
+  .footer-strip {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 2rem var(--gutter) 1.75rem;
+  }
+  .strip-inner {
     max-width: var(--max-width);
     margin: 0 auto;
-    padding: 48px var(--gutter) 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
   }
-  .lead {
+  .strip-brand {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .lead :global(.social-icons) {
-    margin-left: -12px;
+    gap: 4px;
   }
   .tagline {
     margin: 0;
+    color: #ffffff;
     font-family: var(--font-heading);
-    font-size: 22px;
-    font-weight: 600;
+    font-size: 18px;
+    font-weight: 700;
     letter-spacing: -0.02em;
-    color: var(--text);
+  }
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
   }
   .email {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    color: #d4d4d8;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .email:hover {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+  .sep {
+    opacity: 0.45;
+  }
+  .copy {
+    margin: 0;
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .strip-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
   }
   .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -92,15 +184,33 @@ const links = [
     align-items: center;
     min-height: 44px;
     color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     text-decoration: none;
+    transition: color 0.2s ease;
   }
   .links a:hover {
-    color: var(--text);
+    color: #ffffff;
   }
-  .copy {
-    max-width: var(--max-width);
-    margin: 0 auto;
-    padding: 16px var(--gutter) 32px;
-    font-size: 13px;
+  .strip-nav :global(.social-icons a) {
+    color: #d4d4d8;
+  }
+  .strip-nav :global(.social-icons a:hover) {
+    color: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .finale-marquee {
+      justify-content: center;
+    }
+    .finale-track {
+      animation: none;
+    }
+    .finale-track span:not(:first-child) {
+      display: none;
+    }
   }
 </style>
