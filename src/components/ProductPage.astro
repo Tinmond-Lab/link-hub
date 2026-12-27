@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getContent } from "../i18n/content";
+import { getContent, productStartingPrice } from "../i18n/content";
 import ContactButtons from "./ContactButtons.astro";
 import { productJsonLd } from "../seo/jsonld";
 import { SITE_URL, localePath, type Locale } from "../i18n/locales";
@@ -13,8 +13,7 @@ interface Props {
 const { locale, slug } = Astro.props;
 const t = getContent(locale).ui;
 const product = getContent(locale).products.find((p) => p.slug === slug)!;
-const price =
-  product.priceUsd === null ? t.priceOnRequest : `$${product.priceUsd} USD`;
+const price = productStartingPrice(locale, product) ?? t.priceOnRequest;
 ---
 
 <BaseLayout
@@ -44,8 +43,9 @@ const price =
           <strong>{t.leadTimeLabel}:</strong>{" "}
           {product.leadTime ?? t.quotedPerOrder}
         </div>
+        <p class="price-note">{t.priceNote}</p>
       </div>
-      <ContactButtons locale={locale} />
+      <ContactButtons locale={locale} showQuickOrder={false} />
       <p class="hint">{t.contactProductHint}</p>
       <p class="more">
         <a href={localePath(locale, "/shipping/")}>{t.shippingLink}</a>{" "}
@@ -99,6 +99,12 @@ const price =
   .facts strong {
     color: var(--muted);
     font-weight: 500;
+  }
+  .price-note {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
   }
   .more {
     margin-top: 24px;

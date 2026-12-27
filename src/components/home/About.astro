@@ -33,7 +33,6 @@ const { about, ui: t } = getContent(Astro.props.locale);
       <ul class="makes" data-stagger>
         {about.makes.map((m) => <li>{m}</li>)}
       </ul>
-      <p class="aside">{about.software}</p>
       <p class="aside">{about.values}</p>
     </div>
   </div>

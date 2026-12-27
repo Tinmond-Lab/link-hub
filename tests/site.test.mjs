@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { platform } from "node:process";
 
 const root = resolve(import.meta.dirname, "..");
 const dist = (rel) => resolve(root, "dist", rel);
@@ -22,7 +23,11 @@ const allCss = () => {
 };
 
 before(() => {
-  execFileSync("npx", ["astro", "build"], { cwd: root, stdio: "pipe" });
+  execFileSync("npx", ["astro", "build"], {
+    cwd: root,
+    stdio: "pipe",
+    shell: platform === "win32",
+  });
 });
 
 describe("routing", () => {
@@ -185,14 +190,25 @@ describe("product pages", () => {
     }
   }
 
-  it("null price: Product JSON-LD has no offers and page says Price on request", () => {
-    const html = read("en/products/nghinh-phong-tower/index.html");
-    const product = jsonLdBlocks(html).find((b) => b["@type"] === "Product");
-    assert.ok(product, "no Product block");
-    assert.equal(product.name, "Tháp Nghinh Phong");
-    assert.ok(product.image.startsWith("https://timondlab.com/products/"));
-    assert.equal("offers" in product, false);
-    assert.match(html, /Price on request/);
+  it("product pages emit starting price offers in JSON-LD and visible UI", () => {
+    const enHtml = read("en/products/nghinh-phong-tower/index.html");
+    const enProduct = jsonLdBlocks(enHtml).find(
+      (b) => b["@type"] === "Product",
+    );
+    assert.ok(enProduct, "no Product block");
+    assert.equal(enProduct.name, "Tháp Nghinh Phong");
+    assert.ok(enProduct.image.startsWith("https://timondlab.com/products/"));
+    assert.equal(enProduct.offers.priceCurrency, "USD");
+    assert.equal(enProduct.offers.price, "95.00");
+    assert.match(enHtml, /From \$95 USD/);
+
+    const viHtml = read("products/nghinh-phong-tower/index.html");
+    const viProduct = jsonLdBlocks(viHtml).find(
+      (b) => b["@type"] === "Product",
+    );
+    assert.equal(viProduct.offers.priceCurrency, "VND");
+    assert.equal(viProduct.offers.price, "1500000");
+    assert.match(viHtml, /Từ 1\.500\.000 VND/);
   });
 
   it("Coming Soon has no page and no link to one", () => {
@@ -235,14 +251,15 @@ describe("product pages", () => {
     );
   });
 
-  it("enquiries go to Facebook and Zalo chat, not email", () => {
-    for (const [f, labels] of [
-      ["en/products/resin-figure/index.html", CHAT.en],
-      ["products/resin-figure/index.html", CHAT.vi],
+  it("enquiries go to Facebook+Zalo on VI and Facebook+Email on EN", () => {
+    for (const [f, labels, locale] of [
+      ["en/products/resin-figure/index.html", CHAT.en, "en"],
+      ["products/resin-figure/index.html", CHAT.vi, "vi"],
     ]) {
       const html = read(f);
-      assertChatLinks(html, labels, f);
+      assertChatLinks(html, labels, f, locale);
       assert.doesNotMatch(html, /mailto:timondlab@gmail\.com\?subject=/);
+      assert.doesNotMatch(html, /class="quick-order"/);
     }
   });
 });
@@ -257,7 +274,7 @@ describe("commission page", () => {
       assert.ok(existsSync(dist(file)), `${file} missing`);
       const html = read(file);
       assert.equal((html.match(/<li class="step"/g) ?? []).length, 6);
-      assertChatLinks(html, CHAT[locale], file);
+      assertChatLinks(html, CHAT[locale], file, locale);
       assert.doesNotMatch(html, /mailto:[^"]*body=/);
       assert.ok(html.includes(`<link rel="canonical" href="${self}"`));
       assert.ok(html.includes(`hreflang="vi" href="${SITE}/commission/"`));
@@ -329,7 +346,7 @@ describe("channels and hero per locale", () => {
     assert.ok(read("en/index.html").includes("mailto:timondlab@gmail.com"));
   });
 
-  it("heroes send people to chat on Facebook or Zalo", () => {
+  it("heroes send people to Facebook + Email on EN and Facebook + Zalo on VI", () => {
     const en = read("en/index.html");
     const vi = read("index.html");
     assert.match(
@@ -337,9 +354,9 @@ describe("channels and hero per locale", () => {
       /Dioramas, architectural miniatures and hand-painted resin figures/,
     );
     assert.match(vi, /Diorama, mô hình kiến trúc và figure resin sơn tay/);
-    for (const [html, labels, works] of [
-      [en, CHAT.en, "View works"],
-      [vi, CHAT.vi, "Xem tác phẩm"],
+    for (const [html, labels, works, secondHref, secondLabel] of [
+      [en, CHAT.en, "View works", EMAIL, CHAT.en.email],
+      [vi, CHAT.vi, "Xem tác phẩm", ZALO, CHAT.vi.zalo],
     ]) {
       assert.match(
         html,
@@ -350,7 +367,7 @@ describe("channels and hero per locale", () => {
       assert.match(
         html,
         new RegExp(
-          `<a href="${ZALO.replace(/[./]/g, "\\$&")}" class="btn btn-secondary"[^>]*>${labels.zalo}</a>`,
+          `<a href="${secondHref.replace(/[./:]/g, "\\$&")}" class="btn btn-secondary"[^>]*>${secondLabel}</a>`,
         ),
       );
       assert.match(
@@ -362,15 +379,15 @@ describe("channels and hero per locale", () => {
     }
   });
 
-  it("the commission band on the home page also offers the chat buttons", () => {
-    for (const [f, labels] of [
-      ["en/index.html", CHAT.en],
-      ["index.html", CHAT.vi],
+  it("the commission band on the home page also offers the contact buttons", () => {
+    for (const [f, labels, locale] of [
+      ["en/index.html", CHAT.en, "en"],
+      ["index.html", CHAT.vi, "vi"],
     ]) {
       const band = read(f).match(
         /<section[^>]*id="commission"[\s\S]*?<\/section>/,
       )[0];
-      assertChatLinks(band, labels, `${f} commission band`);
+      assertChatLinks(band, labels, `${f} commission band`, locale);
     }
   });
 });
@@ -550,31 +567,52 @@ const cssAll = () => {
 
 const MESSENGER = "https://m.me/timondlab";
 const ZALO = "https://zalo.me/84856694766";
+const EMAIL = "mailto:timondlab@gmail.com";
 const CHAT = {
-  en: { fb: "Message on Facebook", zalo: "Message on Zalo" },
+  en: { fb: "Message on Facebook", email: "Send an Email" },
   vi: { fb: "Nhắn tin Facebook", zalo: "Nhắn tin Zalo" },
 };
-// Both chat buttons are present, link to the right place and open in a new tab.
-const assertChatLinks = (html, labels, where) => {
-  for (const [href, label] of [
-    [MESSENGER, labels.fb],
-    [ZALO, labels.zalo],
-  ]) {
-    const re = new RegExp(
-      `<a[^>]*href="${href.replace(/[./]/g, "\\$&")}"[^>]*>${label}</a>`,
+// Both contact buttons are present and link to the right place (Facebook + Zalo on VI, Facebook + Email on EN).
+const assertChatLinks = (html, labels, where, locale) => {
+  const fbRe = new RegExp(
+    `<a[^>]*href="${MESSENGER.replace(/[./]/g, "\\$&")}"[^>]*>\\s*${labels.fb}\\s*</a>`,
+  );
+  const fbTag = html.match(fbRe)?.[0];
+  assert.ok(fbTag, `${where}: no "${labels.fb}" link to ${MESSENGER}`);
+  assert.match(
+    fbTag,
+    /target="_blank"/,
+    `${where}: ${labels.fb} should open in a new tab`,
+  );
+  assert.match(
+    fbTag,
+    /rel="noopener"/,
+    `${where}: ${labels.fb} needs rel=noopener`,
+  );
+
+  if (locale === "vi") {
+    const zaloRe = new RegExp(
+      `<a[^>]*href="${ZALO.replace(/[./]/g, "\\$&")}"[^>]*>\\s*${labels.zalo}\\s*</a>`,
     );
-    const tag = html.match(re)?.[0];
-    assert.ok(tag, `${where}: no "${label}" link to ${href}`);
+    const zaloTag = html.match(zaloRe)?.[0];
+    assert.ok(zaloTag, `${where}: no "${labels.zalo}" link to ${ZALO}`);
     assert.match(
-      tag,
+      zaloTag,
       /target="_blank"/,
-      `${where}: ${label} should open in a new tab`,
+      `${where}: ${labels.zalo} should open in a new tab`,
     );
     assert.match(
-      tag,
+      zaloTag,
       /rel="noopener"/,
-      `${where}: ${label} needs rel=noopener`,
+      `${where}: ${labels.zalo} needs rel=noopener`,
     );
+  } else {
+    const emailRe = new RegExp(
+      `<a[^>]*href="${EMAIL.replace(/[./:]/g, "\\$&")}"[^>]*>\\s*${labels.email}\\s*</a>`,
+    );
+    const emailTag = html.match(emailRe)?.[0];
+    assert.ok(emailTag, `${where}: no "${labels.email}" link to ${EMAIL}`);
+    assert.doesNotMatch(html, /zalo\.me/, `${where}: EN must not link Zalo`);
   }
 };
 
