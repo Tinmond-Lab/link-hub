@@ -12,15 +12,15 @@ const primaryServices = services.filter((s) => s.tier === "primary");
 const secondaryServices = services.filter((s) => s.tier === "secondary");
 ---
 
-<ul class="services" data-tier="primary">
+<ul class="services ledger-primary" data-tier="primary" data-stagger>
   {
     primaryServices.map((s) => (
-      <li data-service={s.key}>
-        <div class="head">
+      <li class="ledger-row" data-service={s.key}>
+        <div class="row-copy">
           <strong>{s.name}</strong>
-          <span class="price">{servicePrice(locale, s)}</span>
+          <p>{s.desc}</p>
         </div>
-        <p>{s.desc}</p>
+        <span class="price">{servicePrice(locale, s)}</span>
       </li>
     ))
   }
@@ -28,15 +28,15 @@ const secondaryServices = services.filter((s) => s.tier === "secondary");
 
 <div class="secondary-group">
   <h3 class="secondary-title">{t.servicesSecondaryTitle}</h3>
-  <ul class="services" data-tier="secondary">
+  <ul class="services ledger-secondary" data-tier="secondary">
     {
       secondaryServices.map((s) => (
-        <li data-service={s.key}>
-          <div class="head">
+        <li class="ledger-row ledger-row-compact" data-service={s.key}>
+          <div class="row-copy">
             <strong>{s.name}</strong>
-            <span class="price">{servicePrice(locale, s)}</span>
+            <p>{s.desc}</p>
           </div>
-          <p>{s.desc}</p>
+          <span class="price price-secondary">{servicePrice(locale, s)}</span>
         </li>
       ))
     }
@@ -58,50 +58,81 @@ const secondaryServices = services.filter((s) => s.tier === "secondary");
     padding: 0;
     list-style: none;
   }
-  .services li {
-    padding: 18px 0;
-    border-top: 1px solid var(--border);
-  }
-  .services li:last-child {
-    border-bottom: 1px solid var(--border);
-  }
-  .head {
+  .ledger-row {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px 16px;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px 0;
+    border-top: 1px solid #dbdbdb;
   }
-  .head strong {
+  .ledger-row:last-child {
+    border-bottom: 1px solid #dbdbdb;
+  }
+  .ledger-row-compact {
+    padding: 18px 0;
+  }
+  .row-copy {
+    max-width: 62ch;
+  }
+  .row-copy strong {
+    display: block;
+    color: #1c1c1a;
     font-family: var(--font-heading);
-    font-size: 18px;
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 700;
     letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .ledger-row-compact .row-copy strong {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .row-copy p {
+    margin: 6px 0 0;
+    color: #585856;
+    font-size: 15px;
+    line-height: 1.55;
   }
   .price {
-    color: var(--accent);
-    font-weight: 500;
+    color: #1c1c1a;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
   }
-  .services p {
-    margin: 6px 0 0;
-    color: var(--muted);
+  .price-secondary {
+    font-size: 1.05rem;
+    color: #585856;
   }
   .secondary-group {
-    margin-top: 28px;
+    margin-top: 36px;
   }
   .secondary-title {
-    margin: 0 0 8px;
-    color: var(--muted);
-    font-family: var(--font-heading);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
+    margin: 0 0 12px;
+    color: #585856;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
   }
   .payment-note {
     margin: 18px 0 0;
-    color: var(--muted);
+    color: #585856;
     font-size: 14px;
     line-height: 1.55;
+  }
+  @media (min-width: 760px) {
+    .ledger-row {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .price {
+      text-align: right;
+    }
   }
 </style>

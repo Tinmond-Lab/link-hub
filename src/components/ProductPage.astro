@@ -67,11 +67,12 @@ const price = productStartingPrice(locale, product) ?? t.priceOnRequest;
     gap: 32px;
     max-width: var(--max-width);
     margin: 0 auto;
-    padding: 32px var(--gutter) 0;
+    padding: 40px var(--gutter) 80px;
   }
   .frame {
     overflow: hidden;
-    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    border-radius: 6px;
     background: var(--surface);
   }
   .frame img {
@@ -98,7 +99,11 @@ const price = productStartingPrice(locale, product) ?? t.priceOnRequest;
   }
   .facts strong {
     color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
     font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   .price-note {
     margin: 4px 0 0;

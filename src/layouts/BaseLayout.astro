@@ -6,7 +6,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { getContent } from "../i18n/content";
 import { jsonLdScript } from "../seo/jsonld";
-import type { Locale } from "../i18n/locales";
+import { localePath, type Locale } from "../i18n/locales";
 
 interface Props {
   locale: Locale;
@@ -16,10 +16,21 @@ interface Props {
   description?: string;
   image?: string;
   jsonLd?: object[];
+  showTicket?: boolean;
 }
 
-const { locale, path, title, description, image, jsonLd = [] } = Astro.props;
+const {
+  locale,
+  path,
+  title,
+  description,
+  image,
+  jsonLd = [],
+  showTicket = false,
+} = Astro.props;
 const { meta, ui: t } = getContent(locale);
+const ticketHref =
+  path === "/" ? "#commission" : localePath(locale, "/commission/");
 ---
 
 <html lang={locale}>
@@ -27,7 +38,7 @@ const { meta, ui: t } = getContent(locale);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0e0e0d" />
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>
@@ -46,20 +57,116 @@ const { meta, ui: t } = getContent(locale);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Space+Grotesk:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
-    <div class="scroll-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main">{t.skipToContent}</a>
     <SiteHeader locale={locale} path={path} />
     <main id="main">
       <slot />
     </main>
+    {
+      showTicket && (
+        <a
+          class={`ticket-cta${path === "/" ? " is-hidden" : ""}`}
+          href={ticketHref}
+        >
+          <span class="ticket-top">{t.ticketLabel}</span>
+          <span class="ticket-rule" aria-hidden="true" />
+          <span class="ticket-bottom">{t.ticketAction}</span>
+        </a>
+      )
+    }
     <SiteFooter locale={locale} />
   </body>
 </html>
+
+<style>
+  .ticket-cta {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .ticket-cta {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 210px;
+      padding: 14px 14px 12px;
+      border-radius: 4px;
+      background: var(--accent-dark);
+      color: #ffffff;
+      text-decoration: none;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+      transition:
+        transform 0.35s var(--ease),
+        opacity 0.35s var(--ease-soft),
+        background-color 0.25s var(--ease-soft);
+    }
+    /* Signature side notch cutouts */
+    .ticket-cta::before,
+    .ticket-cta::after {
+      content: "";
+      position: absolute;
+      bottom: 44px;
+      width: 8px;
+      height: 4px;
+      background: #0c0c0b;
+    }
+    .ticket-cta::before {
+      left: 0;
+      border-radius: 0 2px 2px 0;
+    }
+    .ticket-cta::after {
+      right: 0;
+      border-radius: 2px 0 0 2px;
+    }
+    .ticket-cta:hover {
+      background: var(--accent-dark-hover);
+      transform: translateY(-3px);
+    }
+    .ticket-cta.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+    }
+    .ticket-top {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+    }
+    .ticket-rule {
+      display: block;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .ticket-bottom {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+  }
+  @media print {
+    .ticket-cta {
+      display: none !important;
+    }
+  }
+</style>
 
 <script>
   // Number the children of each staggered group so CSS can delay them one after another.
@@ -71,9 +178,21 @@ const { meta, ui: t } = getContent(locale);
       ),
     );
 
-  const reveals = document.querySelectorAll<HTMLElement>(
-    ".reveal, [data-stagger]",
+  const reveals = Array.from(
+    document.querySelectorAll<HTMLElement>(".reveal, [data-stagger]"),
   );
+
+  // Immediately reveal any element already in or above the viewport (including after hash jumps).
+  const revealAboveFold = () => {
+    const cutoff = window.innerHeight * 1.05;
+    for (const el of reveals) {
+      if (el.classList.contains("is-visible")) continue;
+      if (el.getBoundingClientRect().top <= cutoff) {
+        el.classList.add("is-visible");
+      }
+    }
+  };
+
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -83,14 +202,81 @@ const { meta, ui: t } = getContent(locale);
           observer.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -10% 0px" },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.01 },
     );
     reveals.forEach((el) => observer.observe(el));
+    revealAboveFold();
   } else {
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
 
-  // The header settles into a solid bar once the page is scrolled.
+  // Smooth, reliable same-page anchor scrolling + instant reveal of target section.
+  const prefersReduced = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  const scrollToHash = (hash: string) => {
+    if (!hash || hash.length < 2) return false;
+    const id = decodeURIComponent(hash.slice(1));
+    const target = document.getElementById(id);
+    if (!target) return false;
+    const targetSection = target.closest<HTMLElement>(".reveal") ?? target;
+    targetSection.classList.add("is-visible");
+    targetSection
+      .querySelectorAll<HTMLElement>(".reveal, [data-stagger]")
+      .forEach((el) => el.classList.add("is-visible"));
+    const top = target.getBoundingClientRect().top + window.scrollY - 76;
+    window.scrollTo({
+      top: Math.max(0, top),
+      behavior: prefersReduced ? "auto" : "smooth",
+    });
+    window.setTimeout(revealAboveFold, 120);
+    return true;
+  };
+
+  document
+    .querySelectorAll<HTMLAnchorElement>('a[href*="#"]')
+    .forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const url = new URL(link.href, window.location.href);
+        if (url.pathname !== window.location.pathname || !url.hash) return;
+        if (!scrollToHash(url.hash)) return;
+        event.preventDefault();
+        link.closest("details")?.removeAttribute("open");
+        if (window.location.hash !== url.hash) {
+          history.pushState(null, "", url.hash);
+        }
+      });
+    });
+
+  window.addEventListener("hashchange", () => {
+    revealAboveFold();
+  });
+
+  // Hide the sticky corner ticket while Hero, #commission, or the footer is in view so it never overlaps key CTAs.
+  const ticket = document.querySelector<HTMLElement>(".ticket-cta");
+  if (ticket && "IntersectionObserver" in window) {
+    const hideTargets = [
+      document.querySelector(".hero"),
+      document.getElementById("commission"),
+      document.querySelector("footer.site-footer"),
+    ].filter((el): el is HTMLElement => Boolean(el));
+    if (hideTargets.length > 0) {
+      const visibleSet = new Set<Element>();
+      const ticketObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) visibleSet.add(entry.target);
+            else visibleSet.delete(entry.target);
+          }
+          ticket.classList.toggle("is-hidden", visibleSet.size > 0);
+        },
+        { threshold: 0.04 },
+      );
+      hideTargets.forEach((el) => ticketObserver.observe(el));
+    }
+  }
+
+  // The header settles into a solid floating bar once the page is scrolled.
   const header = document.querySelector<HTMLElement>(".site-header");
   let scrolled = false;
   const onScroll = () => {

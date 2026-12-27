@@ -76,12 +76,30 @@ export interface HeroCta {
   external?: boolean;
 }
 
+export interface ProcessStage {
+  num: string;
+  title: string;
+  tag: string;
+  text: string;
+  spec: string;
+  img: string;
+  imgWidth: number;
+  imgHeight: number;
+  imgAlt: string;
+  /** Visual treatment in the sticky frame so studio photos morph across stages. */
+  treatment:
+    "blueprint" | "wireframe" | "raw" | "paint" | "finish" | "pack" | "ship";
+}
+
 export interface Content {
   hero: {
     eyebrow: string;
     title: string;
     subtitle: string;
     imageAlt: string;
+    metaLeft: string;
+    metaCenter: string;
+    metaRight: string;
     ctas: HeroCta[];
   };
   about: {
@@ -104,6 +122,7 @@ export interface Content {
   socials: Social[];
   products: Product[];
   journeySteps: string[];
+  processStages: ProcessStage[];
   faq: { q: string; a: string; link?: { path: string; label: string } }[];
 }
 
@@ -314,10 +333,13 @@ const products = (locale: Locale): Product[] =>
 const vi: Content = {
   hero: {
     eyebrow: "Mô hình thủ công",
-    title: "In 3D, đổ resin và sơn tay tại Việt Nam.",
+    title: "Từ Ý Tưởng Thành Hiện Thực",
     subtitle:
       "Diorama, mô hình kiến trúc và figure resin sơn tay. Nhận đặt làm theo yêu cầu, giao hàng quốc tế.",
     imageAlt: "Mô hình kiến trúc Tháp Nghinh Phong trên nền tối",
+    metaLeft: "THỦ CÔNG TẠI VIỆT NAM",
+    metaCenter: "TỪ 650.000 VND · GIAO TOÀN CẦU",
+    metaRight: "EST 2024 • PHÚ YÊN",
     ctas: [
       {
         label: "Nhắn tin Facebook",
@@ -498,23 +520,120 @@ const vi: Content = {
     commissionLink: "Đặt làm theo yêu cầu",
     navWorks: "Tác phẩm",
     navProcess: "Quy trình",
-    navCommission: "Liên hệ",
+    navCommission: "Bảng giá",
     navAbout: "Giới thiệu",
     menu: "Menu",
     navMain: "Điều hướng chính",
     skipToContent: "Bỏ qua đến nội dung",
     footerTagline: "Build Ideas Into Reality",
     linksPage: "Tất cả liên kết",
+    ticketLabel: "Đặt làm ngay",
+    ticketAction: "NHẬN BÁO GIÁ",
+    processLead:
+      "Mỗi mô hình tại Timond Lab đi qua 7 công đoạn thủ công khép kín — từ bản phác thảo đầu tiên đến khi mở hộp an toàn trên tay bạn.",
+    stageLabel: "STAGE",
+    stageFinalCta: "Xem bảng giá & đặt làm",
+    discoverLabel: "Khám phá",
   },
   socials: socialsFor("vi"),
   products: products("vi"),
   journeySteps: [
-    "Ý tưởng",
-    "Dựng 3D",
-    "In 3D",
-    "Sơn vẽ",
-    "Đóng gói",
-    "Vận chuyển",
+    "Ý tưởng & Phác thảo",
+    "Tạo model 3D",
+    "In & Xử lý mẫu",
+    "Sơn mẫu thủ công",
+    "Hoàn thiện & Ánh sáng",
+    "Đóng gói chống sốc",
+    "Vận chuyển toàn cầu",
+  ],
+  // TODO: thay bằng bộ 7 ảnh cùng góc chụp của 1 mô hình qua từng giai đoạn khi có ảnh studio riêng
+  processStages: [
+    {
+      num: "01",
+      title: "Ý tưởng & Phác thảo",
+      tag: "CONCEPT · BRIEF",
+      text: "Tiếp nhận ảnh tham khảo, kích thước, không gian trưng bày và câu chuyện bạn muốn kể để chốt tỷ lệ, bố cục tổng thể.",
+      spec: "ẢNH THAM KHẢO · TỶ LỆ · BỐ CỤC",
+      img: "/products/prod-thap.webp",
+      imgWidth: 1000,
+      imgHeight: 1000,
+      imgAlt: "Bản phác thảo tỷ lệ mô hình kiến trúc Tháp Nghinh Phong",
+      treatment: "blueprint",
+    },
+    {
+      num: "02",
+      title: "Tạo model 3D",
+      tag: "CAD · 3D MESH",
+      text: "Dựng khối kiến trúc hoặc nhân vật, chia khớp in thông minh và gửi bản render nhiều góc để bạn duyệt trước khi bắt đầu in.",
+      spec: "DỰNG KHỐI 3D · CHIA KHỚP · DUYỆT RENDER",
+      img: "/products/prod-thap.webp",
+      imgWidth: 1000,
+      imgHeight: 1000,
+      imgAlt: "Bản dựng mô hình 3D tỷ lệ chi tiết trước khi in",
+      treatment: "wireframe",
+    },
+    {
+      num: "03",
+      title: "In & Xử lý mẫu",
+      tag: "RESIN 8K · PREP",
+      text: "In resin độ phân giải cao, cắt support tỉ mỉ, chà nhám mịn bề mặt, trám khe và lắp thử khớp để đảm bảo độ khít tuyệt đối.",
+      spec: "IN RESIN 8K · CẮT SUPPORT · CHÀ NHÁM",
+      img: "/build-in-public/bip-1.webp",
+      imgWidth: 1200,
+      imgHeight: 675,
+      imgAlt: "Công đoạn in 3D và xử lý bề mặt mẫu resin tại Timond Lab",
+      treatment: "raw",
+    },
+    {
+      num: "04",
+      title: "Sơn mẫu thủ công",
+      tag: "AIRBRUSH · BRUSH",
+      text: "Sơn lót, phủ màu nền bằng airbrush, lên khối sáng tối, vẽ chi tiết nhỏ và tạo hiệu ứng cũ (weathering) hoàn toàn bằng tay.",
+      spec: "SƠN LÓT · AIRBRUSH · WEATHERING",
+      img: "/build-in-public/bip-2.webp",
+      imgWidth: 1200,
+      imgHeight: 675,
+      imgAlt: "Công đoạn sơn mẫu thủ công và lên màu chi tiết tại Timond Lab",
+      treatment: "paint",
+    },
+    {
+      num: "05",
+      title: "Hoàn thiện & Ánh sáng",
+      tag: "LED · STUDIO QC",
+      text: "Phủ lớp bảo vệ (matte/gloss), đi dây đèn LED cho diorama, hoàn thiện tiểu cảnh đế trưng bày và kiểm tra dưới ánh sáng studio.",
+      spec: "PHỦ BẢO VỆ · ĐÈN LED · TIỂU CẢNH",
+      img: "/products/prod-thap.webp",
+      imgWidth: 1000,
+      imgHeight: 1000,
+      imgAlt: "Mô hình Tháp Nghinh Phong hoàn thiện với ánh sáng studio",
+      treatment: "finish",
+    },
+    {
+      num: "06",
+      title: "Đóng gói chống sốc",
+      tag: "CUSTOM FOAM · QC",
+      text: "Cắt mút xốp định hình ôm sát từng chi tiết dễ vỡ, đóng hộp bảo vệ nhiều lớp và chụp ảnh kiểm tra gửi bạn trước khi niêm phong.",
+      spec: "MÚT ĐỊNH HÌNH · HỘP NHIỀU LỚP · ẢNH QC",
+      // TODO: thay bằng ảnh đóng gói mút xốp chống sốc thực tế của studio
+      img: "/products/prod-diorama.webp",
+      imgWidth: 1000,
+      imgHeight: 750,
+      imgAlt: "Kiểm tra diorama hoàn thiện trước khi đóng gói chống sốc",
+      treatment: "pack",
+    },
+    {
+      num: "07",
+      title: "Vận chuyển toàn cầu",
+      tag: "TRACKED · GLOBAL",
+      text: "Giao hàng nội địa và quốc tế có mã theo dõi (tracking) đầy đủ, kèm tư vấn đóng bảo hiểm cho các tác phẩm giá trị cao.",
+      spec: "MÃ THEO DÕI · NỘI ĐỊA & QUỐC TẾ",
+      // TODO: thay bằng ảnh hộp giao hàng / unboxing quốc tế thực tế
+      img: "/products/prod-figure.webp",
+      imgWidth: 1000,
+      imgHeight: 800,
+      imgAlt: "Tác phẩm figure resin sơn tay sẵn sàng giao hàng toàn cầu",
+      treatment: "ship",
+    },
   ],
   faq: [
     {
@@ -541,10 +660,13 @@ const vi: Content = {
 const en: Content = {
   hero: {
     eyebrow: "Handmade miniatures",
-    title: "3D-printed, resin-cast and hand-painted in Vietnam.",
+    title: "Build Ideas Into Reality",
     subtitle:
       "Dioramas, architectural miniatures and hand-painted resin figures. Custom commissions welcome, shipped worldwide.",
     imageAlt: "Tháp Nghinh Phong architectural miniature on a dark background",
+    metaLeft: "HANDCRAFTED IN VIETNAM",
+    metaCenter: "FROM $45 USD · WORLDWIDE SHIPPING",
+    metaRight: "EST 2024 • PHÚ YÊN",
     ctas: [
       {
         label: "Message on Facebook",
@@ -726,23 +848,121 @@ const en: Content = {
     commissionLink: "Request a commission",
     navWorks: "Works",
     navProcess: "Process",
-    navCommission: "Contact",
+    navCommission: "Pricing",
     navAbout: "About",
     menu: "Menu",
     navMain: "Main navigation",
     skipToContent: "Skip to content",
     footerTagline: "Build Ideas Into Reality",
     linksPage: "All links",
+    ticketLabel: "Commission",
+    ticketAction: "GET A QUOTE",
+    processLead:
+      "Every Timond Lab piece moves through 7 hands-on studio stages — from initial concept brief to safe arrival at your door.",
+    stageLabel: "STAGE",
+    stageFinalCta: "View pricing & commission",
+    discoverLabel: "Discover",
   },
   socials: socialsFor("en"),
   products: products("en"),
   journeySteps: [
-    "Idea",
+    "Idea & Concept",
     "3D Modeling",
-    "Printing",
-    "Painting",
-    "Packaging",
-    "Shipping",
+    "Printing & Prep",
+    "Hand Painting",
+    "Finishing & Details",
+    "Protective Packaging",
+    "Worldwide Shipping",
+  ],
+  // TODO: replace with 7 same-angle studio photos of one single model across all stages when available
+  processStages: [
+    {
+      num: "01",
+      title: "Idea & Concept",
+      tag: "CONCEPT · BRIEF",
+      text: "We review your reference photos, target dimensions, display space and story to lock in scale and overall composition.",
+      spec: "REFERENCES · SCALE · COMPOSITION",
+      img: "/products/prod-thap.webp",
+      imgWidth: 1000,
+      imgHeight: 1000,
+      imgAlt:
+        "Architectural concept layout for the Tháp Nghinh Phong miniature",
+      treatment: "blueprint",
+    },
+    {
+      num: "02",
+      title: "3D Modeling",
+      tag: "CAD · 3D MESH",
+      text: "We build the architecture or character geometry, key parts cleanly for printing and share renders for your approval before printing.",
+      spec: "3D BLOCKOUT · KEYING · RENDER APPROVAL",
+      img: "/products/prod-thap.webp",
+      imgWidth: 1000,
+      imgHeight: 1000,
+      imgAlt: "Detailed 3D model layout prepared for high-resolution printing",
+      treatment: "wireframe",
+    },
+    {
+      num: "03",
+      title: "Printing & Prep",
+      tag: "RESIN 8K · PREP",
+      text: "High-resolution resin printing followed by careful support removal, sanding, seam filling and dry-fitting every part.",
+      spec: "8K RESIN · SUPPORT REMOVAL · SANDING",
+      img: "/build-in-public/bip-1.webp",
+      imgWidth: 1200,
+      imgHeight: 675,
+      imgAlt: "3D printing and manual resin surface preparation at Timond Lab",
+      treatment: "raw",
+    },
+    {
+      num: "04",
+      title: "Hand Painting",
+      tag: "AIRBRUSH · BRUSH",
+      text: "Priming, airbrushed base tones, directional shading, fine brushwork and realistic hand-applied weathering.",
+      spec: "PRIMER · AIRBRUSH · HAND WEATHERING",
+      img: "/build-in-public/bip-2.webp",
+      imgWidth: 1200,
+      imgHeight: 675,
+      imgAlt: "Hand painting and fine brushwork stage at Timond Lab",
+      treatment: "paint",
+    },
+    {
+      num: "05",
+      title: "Finishing & Details",
+      tag: "LED · STUDIO QC",
+      text: "Matte or gloss protective topcoats, diorama LED wiring, display base detailing and final inspection under studio lighting.",
+      spec: "TOPCOAT · LED WIRING · BASE DETAIL",
+      img: "/products/prod-thap.webp",
+      imgWidth: 1000,
+      imgHeight: 1000,
+      imgAlt: "Finished Tháp Nghinh Phong diorama under studio lighting",
+      treatment: "finish",
+    },
+    {
+      num: "06",
+      title: "Protective Packaging",
+      tag: "CUSTOM FOAM · QC",
+      text: "Custom-cut protective foam fitted around delicate details, multi-layer boxing and pre-seal inspection photos sent to you.",
+      spec: "DIE-CUT FOAM · MULTI-LAYER BOX · QC PHOTO",
+      // TODO: replace with dedicated studio protective foam packaging photo
+      img: "/products/prod-diorama.webp",
+      imgWidth: 1000,
+      imgHeight: 750,
+      imgAlt: "Finished diorama inspected before protective foam packaging",
+      treatment: "pack",
+    },
+    {
+      num: "07",
+      title: "Worldwide Shipping",
+      tag: "TRACKED · GLOBAL",
+      text: "Domestic and international delivery with full tracking, plus transit insurance advice for high-value custom pieces.",
+      spec: "FULL TRACKING · DOMESTIC & WORLDWIDE",
+      // TODO: replace with dedicated international shipping / unboxing photo
+      img: "/products/prod-figure.webp",
+      imgWidth: 1000,
+      imgHeight: 800,
+      imgAlt: "Hand-painted resin figure ready for tracked worldwide delivery",
+      treatment: "ship",
+    },
   ],
   faq: [
     {
@@ -768,20 +988,8 @@ const en: Content = {
 
 const content: Record<Locale, Content> = { vi, en };
 
-export function processChapters(
-  locale: Locale,
-): { title: string; text: string }[] {
-  const c = content[locale];
-  const st = c.commission.steps;
-  const texts = [
-    st[0].text,
-    st[2].text,
-    st[3].text,
-    st[4].text,
-    st[5].text,
-    c.shipping.intro,
-  ];
-  return c.journeySteps.map((title, i) => ({ title, text: texts[i] }));
+export function processChapters(locale: Locale): ProcessStage[] {
+  return content[locale].processStages;
 }
 
 /**

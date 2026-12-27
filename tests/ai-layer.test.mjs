@@ -162,10 +162,28 @@ describe("service prices", () => {
 });
 
 describe("markdown stays in sync with the HTML", () => {
-  it("home FAQ questions, product names and chat links appear in both", () => {
+  it("home product names appear in both HTML and markdown", () => {
     for (const [html, md] of [
       ["index.html", "index.md"],
       ["en/index.html", "en/index.md"],
+    ]) {
+      const page = decode(read(html));
+      const twin = read(md);
+      for (const name of [
+        "Tháp Nghinh Phong",
+        "Miniature Diorama",
+        "Resin Figure",
+      ]) {
+        if (page.includes(name))
+          assert.ok(twin.includes(name), `${md}: ${name}`);
+      }
+    }
+  });
+
+  it("commission FAQ questions appear in HTML, markdown and JSON-LD", () => {
+    for (const [html, md] of [
+      ["commission/index.html", "commission.md"],
+      ["en/commission/index.html", "en/commission.md"],
     ]) {
       const page = decode(read(html));
       const twin = read(md);
@@ -181,14 +199,6 @@ describe("markdown stays in sync with the HTML", () => {
       for (const q of questions) {
         assert.ok(page.includes(q), `${html}: ${q}`);
         assert.ok(twin.includes(q), `${md}: ${q}`);
-      }
-      for (const name of [
-        "Tháp Nghinh Phong",
-        "Miniature Diorama",
-        "Resin Figure",
-      ]) {
-        if (page.includes(name))
-          assert.ok(twin.includes(name), `${md}: ${name}`);
       }
     }
   });
@@ -224,8 +234,8 @@ describe("discovery", () => {
     }
   });
 
-  it("home pages carry FAQPage JSON-LD matching the visible FAQ", () => {
-    for (const html of ["index.html", "en/index.html"]) {
+  it("commission pages carry FAQPage JSON-LD matching the visible FAQ", () => {
+    for (const html of ["commission/index.html", "en/commission/index.html"]) {
       const blocks = [
         ...read(html).matchAll(
           /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
