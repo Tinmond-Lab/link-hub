@@ -613,10 +613,8 @@ describe("site chrome", () => {
       assert.match(html, /<footer class="site-footer"/);
       assert.match(html, /<a class="skip-link" href="#main"/);
       assert.match(html, /<main id="main"/);
-      assert.match(html, /family=Archivo/);
+      assert.match(html, /family=Be\+Vietnam\+Pro/);
       assert.match(html, /family=IBM\+Plex\+Mono/);
-      assert.match(html, /family=Space\+Grotesk/);
-      assert.doesNotMatch(html, /Be\+Vietnam\+Pro/);
     });
   }
 

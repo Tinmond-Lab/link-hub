@@ -67,10 +67,11 @@ const { faq, ui: t } = getContent(locale);
     min-height: 64px;
     padding: 16px 0;
     color: var(--ink);
-    font-family: var(--font-heading);
-    font-size: 19px;
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
     font-weight: 600;
     letter-spacing: -0.02em;
+    line-height: 1.22;
     cursor: pointer;
     list-style: none;
   }
@@ -110,6 +111,9 @@ const { faq, ui: t } = getContent(locale);
     max-width: 60ch;
     padding: 0 0 24px;
     color: var(--ink-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.62;
   }
   .faq-answer a {
     display: inline-block;

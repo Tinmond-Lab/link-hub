@@ -23,8 +23,7 @@ const works = products.map((p) => ({
 >
   <span id="products" class="anchor-alias"></span>
   <div class="section-inner">
-    <p class="eyebrow">{t.worksEyebrow}</p>
-    <h2 id="works-title" class="section-title">{t.worksTitle}</h2>
+    <h2 id="works-title" class="section-title">{t.worksEyebrow}</h2>
     <ul class="grid" data-stagger>
       {
         works.map((w) => (
@@ -119,7 +118,11 @@ const works = products.map((p) => ({
   }
   h3 {
     margin: 0;
-    font-size: clamp(22px, 2.2vw, 26px);
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.22;
     color: var(--slate);
   }
   h3 a {
@@ -144,16 +147,19 @@ const works = products.map((p) => ({
     margin: 0;
     color: var(--ink-muted);
     font-family: var(--font-mono);
-    font-size: 12.5px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
+    font-size: var(--text-price);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
   }
   .desc {
     max-width: 52ch;
     margin: 12px 0 0;
     color: var(--ink-muted);
-    font-size: 15.5px;
-    line-height: 1.55;
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    font-weight: 400;
+    line-height: 1.62;
   }
   .more {
     display: inline-flex;
@@ -162,9 +168,9 @@ const works = products.map((p) => ({
     margin-top: 14px;
     color: var(--accent-dark);
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--text-ui);
     font-weight: 500;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
   }
   .more svg {
