@@ -50,11 +50,8 @@ const stages = processChapters(locale);
       <div class="cinema-scrim"></div>
     </div>
 
-    <!-- Visually subtle section heading for landmark & mobile -->
-    <header class="cinema-header">
-      <p class="eyebrow">{t.processEyebrow}</p>
-      <h2 id="process-title" class="cinema-title">{t.processTitle}</h2>
-    </header>
+    <!-- Accessible section heading for landmark & heading hierarchy -->
+    <h2 id="process-title" class="sr-only">{t.processTitle}</h2>
 
     <!-- Pure Floating Editorial Chapters (ZERO boxes, ZERO pills) -->
     <div class="chapters-wrap">
@@ -135,14 +132,16 @@ const stages = processChapters(locale);
   .stage-rail {
     display: none;
   }
-  .cinema-header {
-    max-width: var(--max-width);
-    margin: 0 auto 36px;
-  }
-  .cinema-title {
-    margin: 0;
-    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem);
-    color: #ffffff;
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
   .chapters-wrap {
     max-width: var(--max-width);
@@ -173,9 +172,10 @@ const stages = processChapters(locale);
   h3 {
     margin: 0;
     color: #ffffff;
-    font-size: clamp(2rem, 1.4rem + 2.6vw, 4rem);
+    font-family: var(--font-display);
+    font-size: var(--text-display);
     font-weight: 700;
-    line-height: 0.98;
+    line-height: 1.08;
     letter-spacing: -0.03em;
   }
   h3 span {
@@ -184,10 +184,12 @@ const stages = processChapters(locale);
     border-bottom: 3px solid var(--accent);
   }
   .step-text {
-    max-width: 34ch;
+    max-width: 38ch;
     margin: 20px 0 0;
     color: rgba(255, 255, 255, 0.88);
-    font-size: 1.05rem;
+    font-family: var(--font-body);
+    font-size: var(--text-lead);
+    font-weight: 400;
     line-height: 1.6;
   }
   .step-cta {
@@ -292,24 +294,6 @@ const stages = processChapters(locale);
           rgba(12, 12, 11, 0.72) 100%
         );
     }
-    .cinema-header {
-      position: absolute;
-      top: 90px;
-      left: var(--gutter);
-      z-index: 4;
-      margin: 0;
-    }
-    .cinema-title {
-      font-size: 13px;
-      font-family: var(--font-mono);
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.56);
-    }
-    .cinema-header .eyebrow {
-      display: none;
-    }
     .chapters-wrap {
       position: relative;
       z-index: 4;
@@ -411,10 +395,6 @@ const stages = processChapters(locale);
     .stage-backdrop,
     .stage-rail {
       display: none !important;
-    }
-    .cinema-header {
-      position: static !important;
-      margin: 0 auto 36px !important;
     }
     .chapters {
       display: flex !important;

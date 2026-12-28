@@ -75,11 +75,18 @@ const extraChannels = activeSalesChannels.filter(
   }
   h1 {
     margin: 0;
-    font-size: clamp(32px, 6vw, 44px);
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
   }
   .lead {
     margin: -8px 0 0;
     color: var(--muted);
+    font-family: var(--font-body);
+    font-size: var(--text-lead);
+    line-height: 1.6;
   }
   .visit {
     justify-content: center;
