@@ -26,8 +26,6 @@ export function jsonLdScript(obj: object): string {
 
 export function productJsonLd(locale: Locale, p: Product): object {
   const url = `${SITE_URL}${localePath(locale, `/products/${p.slug}/`)}`;
-  const currency = locale === "vi" ? "VND" : "USD";
-  const amount = locale === "vi" ? p.priceVnd : p.priceUsd;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -36,16 +34,6 @@ export function productJsonLd(locale: Locale, p: Product): object {
     image: `${SITE_URL}${p.img}`,
     url,
     brand: { "@type": "Brand", name: "Timond Lab" },
-    // Google rejects offers without a price, so omit them until one is set.
-    ...(amount !== null && {
-      offers: {
-        "@type": "Offer",
-        url,
-        price: locale === "vi" ? String(amount) : amount.toFixed(2),
-        priceCurrency: currency,
-        availability: "https://schema.org/InStock",
-      },
-    }),
   };
 }
 

@@ -4,7 +4,6 @@ import {
   ZALO_URL,
   getContent,
   processChapters,
-  productStartingPrice,
   servicePrice,
 } from "../i18n/content";
 import { SITE_URL, localePath, locales, type Locale } from "../i18n/locales";
@@ -107,13 +106,11 @@ function home(locale: Locale): string[] {
     "",
     `## ${ui.worksTitle}`,
     "",
-    ...c.products.map((p) => {
-      const startPrice = productStartingPrice(locale, p);
-      const priceSuffix = startPrice ? ` (${startPrice})` : "";
-      return p.slug
-        ? `- [${p.name}](${htmlUrl(locale, `/products/${p.slug}/`)})${priceSuffix}: ${p.desc}`
-        : `- ${p.name}: ${p.desc}`;
-    }),
+    ...c.products.map((p) =>
+      p.slug
+        ? `- [${p.name}](${htmlUrl(locale, `/products/${p.slug}/`)}): ${p.desc}`
+        : `- ${p.name}: ${p.desc}`,
+    ),
     "",
     ...servicesSection(locale),
     "",
@@ -192,16 +189,13 @@ function product(locale: Locale, slug: string): string[] {
   const c = getContent(locale);
   const { ui } = c;
   const p = c.products.find((x) => x.slug === slug)!;
-  const price = productStartingPrice(locale, p) ?? ui.priceOnRequest;
   return [
     `# ${p.name}`,
     "",
     p.desc,
     "",
-    `- ${ui.priceLabel}: ${price}`,
     `- ${ui.leadTimeLabel}: ${p.leadTime ?? ui.quotedPerOrder}`,
-    "",
-    ui.priceNote,
+    ...(p.videoUrl ? [`- ${ui.watchOnTikTok}: ${p.videoUrl}`] : []),
     "",
     `## ${ui.navCommission}`,
     "",

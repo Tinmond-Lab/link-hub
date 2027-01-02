@@ -14,16 +14,42 @@ const PAGES = [
   ["commission/index.html", "commission.md", "vi"],
   ["shipping/index.html", "shipping.md", "vi"],
   ["links/index.html", "links.md", "vi"],
+  ["products/opi-miniature/index.html", "products/opi-miniature.md", "vi"],
   [
-    "products/miniature-diorama/index.html",
-    "products/miniature-diorama.md",
+    "products/nghinh-phong-gold/index.html",
+    "products/nghinh-phong-gold.md",
+    "vi",
+  ],
+  ["products/ocean-tuna-164/index.html", "products/ocean-tuna-164.md", "vi"],
+  [
+    "products/tuong-phat-nhu-lai-gold/index.html",
+    "products/tuong-phat-nhu-lai-gold.md",
     "vi",
   ],
   ["en/index.html", "en/index.md", "en"],
   ["en/commission/index.html", "en/commission.md", "en"],
   ["en/shipping/index.html", "en/shipping.md", "en"],
   ["en/links/index.html", "en/links.md", "en"],
-  ["en/products/resin-figure/index.html", "en/products/resin-figure.md", "en"],
+  [
+    "en/products/opi-miniature/index.html",
+    "en/products/opi-miniature.md",
+    "en",
+  ],
+  [
+    "en/products/nghinh-phong-gold/index.html",
+    "en/products/nghinh-phong-gold.md",
+    "en",
+  ],
+  [
+    "en/products/ocean-tuna-164/index.html",
+    "en/products/ocean-tuna-164.md",
+    "en",
+  ],
+  [
+    "en/products/tuong-phat-nhu-lai-gold/index.html",
+    "en/products/tuong-phat-nhu-lai-gold.md",
+    "en",
+  ],
 ];
 
 const decode = (s) =>
@@ -163,19 +189,33 @@ describe("service prices", () => {
 
 describe("markdown stays in sync with the HTML", () => {
   it("home product names appear in both HTML and markdown", () => {
-    for (const [html, md] of [
-      ["index.html", "index.md"],
-      ["en/index.html", "en/index.md"],
+    for (const [html, md, names] of [
+      [
+        "index.html",
+        "index.md",
+        [
+          "Chai sơn O.P.I Miniature",
+          "Tháp Nghinh Phong 1:64 Gold",
+          "Figure Cá Ngừ Đại Dương 1:64",
+          "Tượng Phật Như Lai Gold",
+        ],
+      ],
+      [
+        "en/index.html",
+        "en/index.md",
+        [
+          "O.P.I Miniature Bottle",
+          "Nghinh Phong Tower 1:64 Gold",
+          "1:64 Ocean Tuna Figure",
+          "Gold-Painted Tathagata Buddha",
+        ],
+      ],
     ]) {
       const page = decode(read(html));
       const twin = read(md);
-      for (const name of [
-        "Tháp Nghinh Phong",
-        "Miniature Diorama",
-        "Resin Figure",
-      ]) {
-        if (page.includes(name))
-          assert.ok(twin.includes(name), `${md}: ${name}`);
+      for (const name of names) {
+        assert.ok(page.includes(name), `${html}: ${name}`);
+        assert.ok(twin.includes(name), `${md}: ${name}`);
       }
     }
   });
@@ -203,14 +243,21 @@ describe("markdown stays in sync with the HTML", () => {
     }
   });
 
-  it("product starting price and lead time text match", () => {
-    assert.match(read("products/miniature-diorama.md"), /Từ 1\.500\.000 VND/);
-    assert.match(read("en/products/resin-figure.md"), /From \$45 USD/);
+  it("product pages omit prices and keep lead time and TikTok video link in sync", () => {
+    assert.doesNotMatch(read("products/nghinh-phong-gold.md"), /Giá:|Price:/);
+    assert.doesNotMatch(read("en/products/opi-miniature.md"), /Giá:|Price:/);
     assert.match(
-      read("products/miniature-diorama/index.html"),
-      /Từ 1\.500\.000 VND/,
+      read("products/nghinh-phong-gold.md"),
+      /Thời gian thực hiện: Báo theo từng đơn/,
     );
-    assert.match(read("en/products/resin-figure/index.html"), /From \$45 USD/);
+    assert.match(
+      read("en/products/opi-miniature.md"),
+      /Lead time: Quoted per order/,
+    );
+    assert.match(
+      read("en/products/opi-miniature.md"),
+      /https:\/\/www\.tiktok\.com\/@timondlab\/video\/7714268066489666824/,
+    );
   });
 });
 
