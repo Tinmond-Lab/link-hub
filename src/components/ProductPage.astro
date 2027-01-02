@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getContent, productStartingPrice } from "../i18n/content";
+import { getContent } from "../i18n/content";
 import ContactButtons from "./ContactButtons.astro";
 import { productJsonLd } from "../seo/jsonld";
 import { SITE_URL, localePath, type Locale } from "../i18n/locales";
@@ -13,7 +13,6 @@ interface Props {
 const { locale, slug } = Astro.props;
 const t = getContent(locale).ui;
 const product = getContent(locale).products.find((p) => p.slug === slug)!;
-const price = productStartingPrice(locale, product) ?? t.priceOnRequest;
 ---
 
 <BaseLayout
@@ -39,15 +38,37 @@ const price = productStartingPrice(locale, product) ?? t.priceOnRequest;
       <p class="lead">{product.desc}</p>
       <div class="facts">
         <div>
-          <strong>{t.priceLabel}:</strong>{" "}
-          <span class="price-value">{price}</span>
-        </div>
-        <div>
           <strong>{t.leadTimeLabel}:</strong>{" "}
           {product.leadTime ?? t.quotedPerOrder}
         </div>
-        <p class="price-note">{t.priceNote}</p>
       </div>
+      {
+        product.videoUrl && (
+          <div class="video-row">
+            <a
+              href={product.videoUrl}
+              class="btn btn-quiet video-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="15"
+                height="15"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="6 3 20 12 6 21 6 3" />
+              </svg>
+              {t.watchOnTikTok}
+            </a>
+          </div>
+        )
+      }
       <ContactButtons locale={locale} showQuickOrder={false} />
       <p class="hint">{t.contactProductHint}</p>
       <p class="more">
@@ -117,19 +138,8 @@ const price = productStartingPrice(locale, product) ?? t.priceOnRequest;
     letter-spacing: 0.09em;
     text-transform: uppercase;
   }
-  .price-value {
-    font-family: var(--font-mono);
-    font-size: var(--text-price);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-  }
-  .price-note {
-    margin: 4px 0 0;
-    color: var(--muted);
-    font-family: var(--font-body);
-    font-size: var(--text-micro);
-    line-height: 1.55;
+  .video-row {
+    margin: 0 0 20px;
   }
   .more {
     margin-top: 24px;

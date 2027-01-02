@@ -163,7 +163,12 @@ describe("organization structured data", () => {
 });
 
 describe("product pages", () => {
-  const slugs = ["nghinh-phong-tower", "miniature-diorama", "resin-figure"];
+  const slugs = [
+    "opi-miniature",
+    "nghinh-phong-gold",
+    "ocean-tuna-164",
+    "tuong-phat-nhu-lai-gold",
+  ];
 
   for (const slug of slugs) {
     for (const [locale, prefix] of [
@@ -190,48 +195,82 @@ describe("product pages", () => {
     }
   }
 
-  it("product pages emit starting price offers in JSON-LD and visible UI", () => {
-    const enHtml = read("en/products/nghinh-phong-tower/index.html");
+  it("product pages omit price displays and offers in JSON-LD and visible UI", () => {
+    const enHtml = read("en/products/nghinh-phong-gold/index.html");
     const enProduct = jsonLdBlocks(enHtml).find(
       (b) => b["@type"] === "Product",
     );
     assert.ok(enProduct, "no Product block");
-    assert.equal(enProduct.name, "Tháp Nghinh Phong");
+    assert.equal(enProduct.name, "Nghinh Phong Tower 1:64 Gold");
     assert.ok(enProduct.image.startsWith("https://timondlab.com/products/"));
-    assert.equal(enProduct.offers.priceCurrency, "USD");
-    assert.equal(enProduct.offers.price, "95.00");
-    assert.match(enHtml, /From \$95 USD/);
+    assert.equal(enProduct.offers, undefined);
+    assert.doesNotMatch(
+      enHtml,
+      /Price on request|class="price-value"|class="price-note"/,
+    );
 
-    const viHtml = read("products/nghinh-phong-tower/index.html");
+    const viHtml = read("products/nghinh-phong-gold/index.html");
     const viProduct = jsonLdBlocks(viHtml).find(
       (b) => b["@type"] === "Product",
     );
-    assert.equal(viProduct.offers.priceCurrency, "VND");
-    assert.equal(viProduct.offers.price, "1500000");
-    assert.match(viHtml, /Từ 1\.500\.000 VND/);
+    assert.equal(viProduct.name, "Tháp Nghinh Phong 1:64 Gold");
+    assert.equal(viProduct.offers, undefined);
+    assert.doesNotMatch(
+      viHtml,
+      /Liên hệ để báo giá|class="price-value"|class="price-note"/,
+    );
   });
 
-  it("Coming Soon has no page and no link to one", () => {
-    assert.equal(existsSync(dist("en/products/prod-soon")), false);
+  it("works cards display no prices and link all 4 projects", () => {
     for (const f of ["index.html", "en/index.html"]) {
-      const html = read(f);
-      const cards = [
-        ...html.matchAll(
-          /<article class="work-card"[^>]*>[\s\S]*?<\/article>/g,
-        ),
-      ].map((m) => m[0]);
-      const card = cards.find((c) => c.includes("Coming Soon"));
-      assert.ok(card, "coming soon card not found");
-      assert.doesNotMatch(card, /data-slug=/);
-      assert.doesNotMatch(card, /href=/);
+      const cards = workCards(read(f));
+      assert.equal(cards.length, 4, `${f}: expected 4 work cards`);
+      for (const c of cards) {
+        assert.doesNotMatch(c, /class="price"/);
+        assert.doesNotMatch(c, /VND|USD/);
+      }
     }
+  });
+
+  it("TikTok video links appear on the 3 video projects and not on Buddha Gold", () => {
+    for (const [slug, url] of [
+      [
+        "opi-miniature",
+        "https://www.tiktok.com/@timondlab/video/7714268066489666824",
+      ],
+      [
+        "nghinh-phong-gold",
+        "https://www.tiktok.com/@timondlab/video/7663555820482727176",
+      ],
+      [
+        "ocean-tuna-164",
+        "https://www.tiktok.com/@timondlab/video/7677029400050683154",
+      ],
+    ]) {
+      assert.ok(
+        read(`products/${slug}/index.html`).includes(`href="${url}"`),
+        `VI ${slug} missing TikTok link`,
+      );
+      assert.ok(
+        read(`en/products/${slug}/index.html`).includes(`href="${url}"`),
+        `EN ${slug} missing TikTok link`,
+      );
+    }
+    assert.doesNotMatch(
+      read("products/tuong-phat-nhu-lai-gold/index.html"),
+      /tiktok\.com\/@timondlab\/video\//,
+    );
+    assert.doesNotMatch(
+      read("en/products/tuong-phat-nhu-lai-gold/index.html"),
+      /tiktok\.com\/@timondlab\/video\//,
+    );
   });
 
   it("home product links point at locale product pages, not #", () => {
     assert.ok(
-      read("en/index.html").includes('href="/en/products/resin-figure/"'),
+      read("en/index.html").includes('href="/en/products/opi-miniature/"'),
     );
-    assert.ok(read("index.html").includes('href="/products/resin-figure/"'));
+    assert.ok(read("index.html").includes('href="/products/opi-miniature/"'));
     for (const f of ["index.html", "en/index.html"]) {
       const cards = workCards(read(f));
       assert.ok(cards.length > 0, "no work cards found");
@@ -246,8 +285,8 @@ describe("product pages", () => {
 
   it("enquiries go to Facebook+Zalo on VI and Facebook+Email on EN", () => {
     for (const [f, labels, locale] of [
-      ["en/products/resin-figure/index.html", CHAT.en, "en"],
-      ["products/resin-figure/index.html", CHAT.vi, "vi"],
+      ["en/products/opi-miniature/index.html", CHAT.en, "en"],
+      ["products/opi-miniature/index.html", CHAT.vi, "vi"],
     ]) {
       const html = read(f);
       assertChatLinks(html, labels, f, locale);
@@ -387,10 +426,10 @@ describe("channels and hero per locale", () => {
 
 describe("final review fixes", () => {
   it("product pages link to shipping and commission in their own locale", () => {
-    const en = read("en/products/resin-figure/index.html");
+    const en = read("en/products/opi-miniature/index.html");
     assert.ok(en.includes('href="/en/shipping/"'));
     assert.ok(en.includes('href="/en/commission/"'));
-    const vi = read("products/resin-figure/index.html");
+    const vi = read("products/opi-miniature/index.html");
     assert.ok(vi.includes('href="/shipping/"'));
     assert.ok(vi.includes('href="/commission/"'));
   });
@@ -406,20 +445,21 @@ describe("final review fixes", () => {
     );
   });
 
-  it("owner-editable price and lead time exist per product in content.ts", async () => {
+  it("owner-editable lead time and videoUrl exist per product in content.ts", async () => {
     const { productFacts, getContent } = await import("../src/i18n/content.ts");
     for (const p of getContent("en").products.filter((p) => p.slug)) {
       const facts = productFacts[p.slug];
       assert.ok(facts, `no productFacts entry for ${p.slug}`);
-      assert.ok("priceUsd" in facts && "leadTime" in facts);
+      assert.ok("leadTime" in facts);
+      assert.ok("videoUrl" in p);
     }
   });
 });
 
 describe("product page spacing", () => {
   for (const [file, label] of [
-    ["en/products/resin-figure/index.html", "Lead time"],
-    ["products/resin-figure/index.html", "Thời gian thực hiện"],
+    ["en/products/opi-miniature/index.html", "Lead time"],
+    ["products/opi-miniature/index.html", "Thời gian thực hiện"],
   ]) {
     it(`${file}: space after the "${label}:" label`, () => {
       assert.match(read(file), new RegExp(`${label}:</strong>\\s+\\S`));
@@ -428,8 +468,8 @@ describe("product page spacing", () => {
 
   it("separator between the shipping and commission links has spaces on both sides", () => {
     for (const f of [
-      "en/products/resin-figure/index.html",
-      "products/resin-figure/index.html",
+      "en/products/opi-miniature/index.html",
+      "products/opi-miniature/index.html",
     ]) {
       assert.match(read(f), /<\/a>\s+·\s+<a/);
     }
@@ -483,9 +523,15 @@ describe("favicon", () => {
     "en/commission/index.html",
     "shipping/index.html",
     "en/shipping/index.html",
-    ...["nghinh-phong-tower", "miniature-diorama", "resin-figure"].flatMap(
-      (s) => [`products/${s}/index.html`, `en/products/${s}/index.html`],
-    ),
+    ...[
+      "opi-miniature",
+      "nghinh-phong-gold",
+      "ocean-tuna-164",
+      "tuong-phat-nhu-lai-gold",
+    ].flatMap((s) => [
+      `products/${s}/index.html`,
+      `en/products/${s}/index.html`,
+    ]),
   ];
   const png = (rel) => {
     const b = readFileSync(dist(rel));
@@ -599,9 +645,12 @@ const INFO_PAGES = [
   "en/commission/index.html",
   "shipping/index.html",
   "en/shipping/index.html",
-  ...["nghinh-phong-tower", "miniature-diorama", "resin-figure"].flatMap(
-    (s) => [`products/${s}/index.html`, `en/products/${s}/index.html`],
-  ),
+  ...[
+    "opi-miniature",
+    "nghinh-phong-gold",
+    "ocean-tuna-164",
+    "tuong-phat-nhu-lai-gold",
+  ].flatMap((s) => [`products/${s}/index.html`, `en/products/${s}/index.html`]),
 ];
 const CHROME_PAGES = ["index.html", "en/index.html", ...INFO_PAGES];
 
@@ -622,12 +671,12 @@ describe("site chrome", () => {
     html.match(/<header class="site-header"[\s\S]*?<\/header>/)[0];
 
   it("header anchors point at the home page", () => {
-    const en = headerOf(read("en/products/resin-figure/index.html"));
+    const en = headerOf(read("en/products/opi-miniature/index.html"));
     for (const a of ["process", "works", "commission"]) {
       assert.ok(en.includes(`href="/en/#${a}"`), `missing /en/#${a}`);
     }
     assert.ok(
-      headerOf(read("products/resin-figure/index.html")).includes(
+      headerOf(read("products/opi-miniature/index.html")).includes(
         'href="/#works"',
       ),
     );
@@ -815,7 +864,7 @@ describe("touch targets", () => {
       );
       const inline = [
         read("en/index.html"),
-        read("en/products/resin-figure/index.html"),
+        read("en/products/opi-miniature/index.html"),
       ].join("\n");
       assert.match(allCss() + inline, re);
     });
@@ -884,7 +933,7 @@ describe("polish after the final review", () => {
   it("English pages use one wording for the commission call to action", () => {
     for (const f of [
       "en/index.html",
-      "en/products/resin-figure/index.html",
+      "en/products/opi-miniature/index.html",
       "en/shipping/index.html",
     ]) {
       assert.doesNotMatch(read(f), /Request a custom piece/, f);
@@ -925,8 +974,10 @@ describe("polish after the final review", () => {
     const pages = [
       "index.html",
       "en/index.html",
-      "products/resin-figure/index.html",
-      "products/nghinh-phong-tower/index.html",
+      "products/opi-miniature/index.html",
+      "products/nghinh-phong-gold/index.html",
+      "products/ocean-tuna-164/index.html",
+      "products/tuong-phat-nhu-lai-gold/index.html",
     ];
     let checked = 0;
     for (const f of pages) {
@@ -951,7 +1002,7 @@ describe("polish after the final review", () => {
   });
 
   it("primary product image is not decoded lazily", () => {
-    const tag = read("en/products/resin-figure/index.html").match(
+    const tag = read("en/products/opi-miniature/index.html").match(
       /<img\b[^>]*fetchpriority="high"[^>]*>/,
     )[0];
     assert.doesNotMatch(tag, /decoding="async"/);

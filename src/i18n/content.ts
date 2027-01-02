@@ -8,9 +8,8 @@ export interface Product {
   img: string;
   imgWidth: number;
   imgHeight: number;
-  priceVnd: number | null;
-  priceUsd: number | null;
   leadTime: string | null;
+  videoUrl: string | null;
 }
 
 export interface SalesChannel {
@@ -254,80 +253,99 @@ const socialsFor = (locale: Locale): Social[] =>
       ];
 
 /**
- * Owner-editable facts per product slug. Set `priceVnd` / `priceUsd` and/or a
- * per-language `leadTime` (e.g. { vi: "3–4 tuần", en: "3–4 weeks" }) to show
- * them on home cards and the product page; `null` renders "Price on request" / "Quoted per order".
+ * Owner-editable facts per product slug. Set a per-language `leadTime`
+ * (e.g. { vi: "3–4 tuần", en: "3–4 weeks" }) to show it on the product page;
+ * `null` renders "Quoted per order" / "Báo theo từng đơn".
  */
 export const productFacts: Record<
   string,
   {
-    priceVnd: number | null;
-    priceUsd: number | null;
     leadTime: Record<Locale, string> | null;
   }
 > = {
-  "nghinh-phong-tower": { priceVnd: 1500000, priceUsd: 95, leadTime: null },
-  "miniature-diorama": { priceVnd: 1500000, priceUsd: 95, leadTime: null },
-  "resin-figure": { priceVnd: 650000, priceUsd: 45, leadTime: null },
+  "opi-miniature": { leadTime: null },
+  "nghinh-phong-gold": { leadTime: null },
+  "ocean-tuna-164": { leadTime: null },
+  "tuong-phat-nhu-lai-gold": { leadTime: null },
 };
 
 const productBase = [
   {
-    slotId: "prod-thap",
-    slug: "nghinh-phong-tower",
-    name: "Tháp Nghinh Phong",
-    img: "/products/prod-thap.webp",
+    slotId: "prod-opi",
+    slug: "opi-miniature",
+    name: {
+      vi: "Chai sơn O.P.I Miniature",
+      en: "O.P.I Miniature Bottle",
+    },
+    img: "/products/prod-opi.webp",
     imgWidth: 1000,
-    imgHeight: 1000,
+    imgHeight: 1778,
+    videoUrl: "https://www.tiktok.com/@timondlab/video/7714268066489666824",
   },
   {
-    slotId: "prod-diorama",
-    slug: "miniature-diorama",
-    name: "Miniature Diorama",
-    img: "/products/prod-diorama.webp",
+    slotId: "prod-thap-gold",
+    slug: "nghinh-phong-gold",
+    name: {
+      vi: "Tháp Nghinh Phong 1:64 Gold",
+      en: "Nghinh Phong Tower 1:64 Gold",
+    },
+    img: "/products/prod-thap-gold.webp",
+    imgWidth: 955,
+    imgHeight: 1274,
+    videoUrl: "https://www.tiktok.com/@timondlab/video/7663555820482727176",
+  },
+  {
+    slotId: "prod-tuna",
+    slug: "ocean-tuna-164",
+    name: {
+      vi: "Figure Cá Ngừ Đại Dương 1:64",
+      en: "1:64 Ocean Tuna Figure",
+    },
+    img: "/products/prod-tuna.webp",
+    imgWidth: 955,
+    imgHeight: 1274,
+    videoUrl: "https://www.tiktok.com/@timondlab/video/7677029400050683154",
+  },
+  {
+    slotId: "prod-buddha-gold",
+    slug: "tuong-phat-nhu-lai-gold",
+    name: {
+      vi: "Tượng Phật Như Lai Gold",
+      en: "Gold-Painted Tathagata Buddha",
+    },
+    img: "/products/prod-buddha-gold.webp",
     imgWidth: 1000,
     imgHeight: 750,
-  },
-  {
-    slotId: "prod-figure",
-    slug: "resin-figure",
-    name: "Resin Figure",
-    img: "/products/prod-figure.webp",
-    imgWidth: 1000,
-    imgHeight: 800,
-  },
-  {
-    slotId: "prod-soon",
-    slug: null,
-    name: "Coming Soon",
-    img: "/products/prod-soon.webp",
-    imgWidth: 1000,
-    imgHeight: 750,
+    videoUrl: null,
   },
 ];
 
 const productDesc: Record<Locale, string[]> = {
   vi: [
-    "Diorama kiến trúc chi tiết, tái hiện công trình biểu tượng Phú Yên.",
-    "Bối cảnh thu nhỏ kể chuyện, kết hợp ánh sáng và chi tiết thủ công.",
-    "Figure resin sơn tay, giới hạn số lượng theo từng đợt.",
-    "Dự án tiếp theo đang được phát triển — theo dõi để cập nhật.",
+    "Mô hình chai sơn móng tay O.P.I thu nhỏ chỉ cao khoảng 2 cm, in 3D resin tái hiện chi tiết dáng chai, nắp đen, màu sắc và logo.",
+    "Mô hình Tháp Nghinh Phong tỷ lệ 1:64 sơn thủ công lớp phủ vàng ánh kim nổi bật, tái hiện biểu tượng Tuy Hòa.",
+    "Figure cá ngừ đại dương tỷ lệ 1:64 sơn tay chi tiết ánh bạc, vây vàng và lưng xanh, phối cảnh diorama thu nhỏ.",
+    "Mô hình Tượng Phật Như Lai hoàn thiện tô màu vàng ánh kim thủ công, tạo điểm nhấn trang trọng và tinh tế.",
   ],
   en: [
-    "Detailed architectural diorama recreating a landmark Phú Yên tower.",
-    "Storytelling miniature scenes with hand-detailing and lighting.",
-    "Hand-painted resin figures, released in limited batches.",
-    "Next project in development — stay tuned for updates.",
+    "A ~2 cm miniature O.P.I nail lacquer bottle, resin 3D-printed with faithful bottle shape, black cap, colors, and logo details.",
+    "A 1:64 scale miniature of Tuy Hoa's landmark Nghinh Phong Tower, hand-painted in a metallic gold finish.",
+    "Hand-painted 1:64 scale ocean tuna figures with silver sheen, yellow fins, and blue backs, staged in a miniature diorama.",
+    "A Tathagata Buddha miniature finished with hand-painted metallic gold detailing for a refined, dignified look.",
   ],
 };
 
 const products = (locale: Locale): Product[] =>
   productBase.map((p, i) => ({
-    ...p,
+    slotId: p.slotId,
+    slug: p.slug,
+    name: p.name[locale],
     desc: productDesc[locale][i],
-    priceVnd: p.slug ? productFacts[p.slug].priceVnd : null,
-    priceUsd: p.slug ? productFacts[p.slug].priceUsd : null,
+    img: p.img,
+    imgWidth: p.imgWidth,
+    imgHeight: p.imgHeight,
     leadTime: (p.slug && productFacts[p.slug].leadTime?.[locale]) || null,
+    videoUrl: p.videoUrl,
   }));
 
 const vi: Content = {
@@ -504,12 +522,9 @@ const vi: Content = {
     servicesSecondaryTitle: "Hỗ trợ 3D",
     priceFrom: "Từ",
     minOrderPrefix: "Đơn tối thiểu từ",
-    priceLabel: "Giá",
-    priceOnRequest: "Liên hệ để báo giá",
-    priceNote:
-      "Giá cuối cùng phụ thuộc kích thước và độ phức tạp, sẽ được báo trước khi bắt đầu.",
     leadTimeLabel: "Thời gian thực hiện",
     quotedPerOrder: "Báo theo từng đơn",
+    watchOnTikTok: "Xem video trên TikTok",
     contactFacebook: "Nhắn tin Facebook",
     contactZalo: "Nhắn tin Zalo",
     contactEmail: "Gửi Email",
@@ -832,12 +847,9 @@ const en: Content = {
       "Prices exclude international shipping. Worldwide tracked shipping quoted per order. International payment supported via PayPal.",
     priceFrom: "From",
     minOrderPrefix: "Min. order",
-    priceLabel: "Price",
-    priceOnRequest: "Price on request",
-    priceNote:
-      "Final price depends on size and complexity and is quoted before work starts.",
     leadTimeLabel: "Lead time",
     quotedPerOrder: "Quoted per order",
+    watchOnTikTok: "Watch video on TikTok",
     contactFacebook: "Message on Facebook",
     contactZalo: "Message on Zalo",
     contactEmail: "Send an Email",
@@ -1007,22 +1019,6 @@ export function servicePrice(locale: Locale, s: Service): string {
   const formatted = new Intl.NumberFormat("en-US").format(s.minUsd);
   const prefix = s.minOrder ? ui.minOrderPrefix : ui.priceFrom;
   return `${prefix} $${formatted} USD`;
-}
-
-/** Starting price label for a product card or detail page, or `null` when unavailable. */
-export function productStartingPrice(
-  locale: Locale,
-  p: Product,
-): string | null {
-  const ui = content[locale].ui;
-  if (locale === "vi") {
-    if (p.priceVnd === null) return null;
-    const formatted = new Intl.NumberFormat("vi-VN").format(p.priceVnd);
-    return `${ui.priceFrom} ${formatted} VND`;
-  }
-  if (p.priceUsd === null) return null;
-  const formatted = new Intl.NumberFormat("en-US").format(p.priceUsd);
-  return `${ui.priceFrom} $${formatted} USD`;
 }
 
 export function getContent(locale: Locale): Content {

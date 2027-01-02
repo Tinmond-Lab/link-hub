@@ -1,5 +1,5 @@
 ---
-import { getContent, productStartingPrice } from "../../i18n/content";
+import { getContent } from "../../i18n/content";
 import { localePath, type Locale } from "../../i18n/locales";
 
 interface Props {
@@ -12,7 +12,6 @@ const works = products.map((p) => ({
   ...p,
   href: p.slug ? localePath(locale, `/products/${p.slug}/`) : null,
   alt: p.slug ? t.workPhotoAlt.replace("{name}", p.name) : t.comingSoonAlt,
-  startingPrice: productStartingPrice(locale, p),
 }));
 ---
 
@@ -48,7 +47,6 @@ const works = products.map((p) => ({
                       <span>{w.name}</span>
                     )}
                   </h3>
-                  {w.startingPrice && <p class="price">{w.startingPrice}</p>}
                 </div>
                 <p class="desc">{w.desc}</p>
                 {w.href && (
@@ -142,15 +140,6 @@ const works = products.map((p) => ({
   h3 a:focus-visible::after {
     outline: 2px solid var(--accent-dark);
     outline-offset: 6px;
-  }
-  .price {
-    margin: 0;
-    color: var(--ink-muted);
-    font-family: var(--font-mono);
-    font-size: var(--text-price);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
   }
   .desc {
     max-width: 52ch;
